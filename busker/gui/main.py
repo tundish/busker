@@ -38,7 +38,6 @@ import busker
 from busker.gui.edit import build_edit_panel
 from busker.gui.clerk import Clerk
 from busker.gui.menu import LogBridge
-from busker.gui.menu import Scenario
 from busker.gui.theme import Theme
 
 from busker.gui.base import Assembly
@@ -91,22 +90,6 @@ def build_status_panel(parent: tk.Widget):
     return rv
 
 
-def build_content(tree: tk.Widget, path=None):
-    logger = logging.getLogger("build_content")
-    rv = SN()
-    rv.content = Scenario.discover(path)
-    logger.info(rv.content)
-    for s in rv.content:
-        try:
-            s_iid = tree.insert("", "end", repr(s), text=repr(s), values=[i or "" for i in s.stats(s.path).values()])
-        except tk.TclError as err:
-            logger.warning(err)
-        for n, j in enumerate(s.journals):
-            j_iid = tree.insert(s_iid, "end", j.name, text=j.name, values=[i or "" for i in s.stats(j).values()])
-
-    return rv
-
-
 def build_main_menu(parent: tk.Widget, gui: SN = None):
     logger = logging.getLogger("main_menu")
     rv = SN()
@@ -153,13 +136,8 @@ def build_gui(args: argparse.Namespace):
     base_split = ttk.PanedWindow(base, orient=tk.HORIZONTAL)
     base_split.grid(row=0, column=0, sticky="NESW")
 
-    rv.file_tree_pnl = FileTreePanel(rv.clerk).build(base_split)
+    rv.file_tree_pnl = FileTreePanel(rv.clerk).build(base_split, path=args.playlist)
     base_split.add(rv.file_tree_pnl.frame, weight=0)
-
-    # root.configure(menu=menubar)
-    # https://tkdocs.com/tutorial/menus.html
-    # rv.context_menus = build_context_menus(rv.file_tree_pnl.tree_wgt)
-    rv.content = build_content(rv.file_tree_pnl.tree_wgt, path=args.playlist)
 
     book = ttk.Notebook(base_split)
     book.enable_traversal()

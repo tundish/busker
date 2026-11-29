@@ -16,11 +16,13 @@
 # If not, see <https://www.gnu.org/licenses/>.
 
 from functools import partial
+import pathlib
 import tkinter as tk
 from tkinter import ttk
 from tkinter import font as tkfont
 
 from busker.gui.base import Assembly
+from busker.gui.menu import Scenario
 
 
 class FileTreePanel(Assembly):
@@ -68,7 +70,20 @@ class FileTreePanel(Assembly):
         )
         return self
 
-    def build(self, parent: tk.Widget, **kwargs):
+    def build_content(self, tree: tk.Widget, path=None):
+        content = self.parts.content = Scenario.discover(path)
+        self.logger.info(content)
+        for s in content:
+            try:
+                s_iid = tree.insert("", "end", repr(s), text=repr(s), values=[i or "" for i in s.stats(s.path).values()])
+            except tk.TclError as err:
+                logger.warning(err)
+            for n, j in enumerate(s.journals):
+                j_iid = tree.insert(s_iid, "end", j.name, text=j.name, values=[i or "" for i in s.stats(j).values()])
+
+        return self
+
+    def build(self, parent: tk.Widget, path: pathlib.Path = None, **kwargs):
         style = ttk.Style()
         family = next(iter({"Courier New", "Liberation Mono", "Ubuntu Mono"}.intersection(set(tkfont.families()))))
         self.logger.info(f"Selected font family '{family}'")
@@ -95,4 +110,6 @@ class FileTreePanel(Assembly):
         tree_wgt.bind('<<TreeviewSelect>>', self.on_select)
 
         self.build_context_menus(tree_wgt)
+        self.build_content(tree_wgt, path=path)
+
         return self
