@@ -41,6 +41,7 @@ from busker.gui.theme import Theme
 from busker.gui.base import Assembly
 from busker.gui.panels.file_tree import FileTreePanel
 from busker.gui.panels.log import LogPanel
+from busker.gui.panels.status import StatusPanel
 from busker.model.types import BackendType
 
 
@@ -54,19 +55,6 @@ Demo of multiple threads accessing the same Journal, eg:
 Need to manage the write lock, etc.
 
 """
-
-
-def build_status_panel(parent: tk.Widget):
-    rv = SN()
-    rv.frame = ttk.Frame(parent)
-    rv.frame.rowconfigure(0, weight=1)
-    rv.frame.columnconfigure(0, weight=1)
-    rv.frame.columnconfigure(1, weight=0)
-    rv.frame.columnconfigure(2, weight=0)
-    ttk.Sizegrip(rv.frame).grid(row=0, column=2, sticky="SE")
-    rv.clock_display = ttk.Label(rv.frame)
-    rv.clock_display.grid(row=0, column=1, padx=6, pady=3, sticky="SE")
-    return rv
 
 
 def build_main_menu(parent: tk.Widget, gui: SN = None):
@@ -127,7 +115,8 @@ def build_gui(args: argparse.Namespace):
 
     rv.log_pnl = LogPanel(rv.clerk).build(base_split)
     book.add(rv.log_pnl.frame, text="Log")
-    rv.status_pnl = build_status_panel(base)
+
+    rv.status_pnl = StatusPanel(rv.clerk).build(base)
     rv.status_pnl.frame.grid(row=1, column=0, sticky="NESW")
 
     rv.main_menu = build_main_menu(base, gui=rv)
