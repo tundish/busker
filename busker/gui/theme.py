@@ -53,9 +53,3 @@ class Theme:
         style = ttk.Style()
         print(f"{style.element_names()=}")
         return style.theme_names()
-
-    def set_global_font(self, font: tkfont.Font = None):
-        logger = logging.getLogger("set_global_font")
-        logger.info(font)
-
-

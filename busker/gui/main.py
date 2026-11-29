@@ -23,11 +23,6 @@ import pathlib
 import tkinter as tk
 from tkinter import ttk
 from tkinter import font as tkfont
-try:
-    from tkinter.fontchooser import FontChooser
-except ModuleNotFoundError:
-    # < 3.16
-    FontChooser = None
 
 from types import SimpleNamespace as SN
 import sys
@@ -41,6 +36,7 @@ from busker.gui.theme import Theme
 from busker.gui.base import Assembly
 from busker.gui.panels.file_tree import FileTreePanel
 from busker.gui.panels.log import LogPanel
+from busker.gui.panels.menu_strip import MenuStripPanel
 from busker.gui.panels.status import StatusPanel
 from busker.model.types import BackendType
 
@@ -56,37 +52,6 @@ Need to manage the write lock, etc.
 
 """
 
-
-def build_main_menu(parent: tk.Widget, gui: SN = None):
-    logger = logging.getLogger("main_menu")
-    rv = SN()
-    rv.menu = tk.Menu(parent, tearoff=0, takefocus=1)
-
-    def on_select(event=None):
-        logger.info(f"selected {event}")
-
-    rv.menu.add_command(label="File", underline=0)
-
-    view_menu = tk.Menu(parent)
-    rv.menu.add_cascade(menu=view_menu, label="View", underline=0)
-
-    theme_menu = tk.Menu(master=view_menu, tearoff=False)
-    view_menu.add_cascade(menu=theme_menu, label="Theme", underline=0)
-    theme_mode_var = tk.BooleanVar(master=theme_menu)
-    theme_name_var = tk.StringVar(master=theme_menu)
-    theme_menu.add_checkbutton(label="Dark mode", var=theme_mode_var)
-    for theme_name in gui.theme.theme_names:
-        theme_menu.add_radiobutton(label=theme_name, var=theme_name_var)
-
-    if FontChooser is not None:  # FIXME: Do in Theme
-        gui.theme.font_chooser = FontChooser(title="Global Font", command=gui.theme.set_global_font)
-        theme_menu.add_command(label="Fonts...", underline=0, command=gui.theme.font_chooser.show)
-
-    rv.menu.add_command(label="Help", underline=0)
-    # rv.menu.add_command(label="Reload", underline=0, accelerator="Ctrl+R", command=on_select)
-    # parent.bind("<Button-3>", do_popup)
-    # parent.bind('<ButtonRelease-3>', do_popup)
-    return rv
 
 
 def build_gui(args: argparse.Namespace):
@@ -119,8 +84,9 @@ def build_gui(args: argparse.Namespace):
     rv.status_pnl = StatusPanel(rv.clerk).build(base)
     rv.status_pnl.frame.grid(row=1, column=0, sticky="NESW")
 
-    rv.main_menu = build_main_menu(base, gui=rv)
-    rv.root.configure(menu=rv.main_menu.menu)
+    # rv.main_menu = build_main_menu(base, gui=rv)
+    rv.menu_strip = MenuStripPanel(rv.clerk).build(base)
+    rv.root.configure(menu=rv.menu_strip.menu)
     base.grid(row=0, column=0, sticky="NESW")
     rv.root.grid()
 
