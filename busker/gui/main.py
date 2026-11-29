@@ -30,18 +30,17 @@ except ModuleNotFoundError:
     FontChooser = None
 
 from types import SimpleNamespace as SN
-import queue
 import sys
 
 
 import busker
 from busker.gui.edit import build_edit_panel
 from busker.gui.clerk import Clerk
-from busker.gui.menu import LogBridge
 from busker.gui.theme import Theme
 
 from busker.gui.base import Assembly
 from busker.gui.panels.file_tree import FileTreePanel
+from busker.gui.panels.log import LogPanel
 from busker.model.types import BackendType
 
 
@@ -55,26 +54,6 @@ Demo of multiple threads accessing the same Journal, eg:
 Need to manage the write lock, etc.
 
 """
-
-
-def build_log_panel(parent: tk.Widget):
-    logger = logging.getLogger("log_panel")
-    rv = SN(name="Log")
-    rv.frame = ttk.Frame(parent)
-    rv.frame.columnconfigure(0, weight=1)
-    rv.frame.columnconfigure(1, weight=0)
-    rv.frame.rowconfigure(0, weight=1)
-
-    rv.text_wgt = tk.Text(rv.frame)
-    rv.text_wgt.grid(row=0, column=0, sticky="NESW")
-    scroll_bar = ttk.Scrollbar(rv.frame, orient=tk.VERTICAL, command=rv.text_wgt.yview)
-    scroll_bar.grid(row=0, column=1, sticky="NS")
-    rv.text_wgt.configure(yscrollcommand=scroll_bar.set)
-
-    rv.log_queue = queue.Queue()
-    logging.getLogger().addHandler(LogBridge(rv.log_queue))
-    parent.after(500, logger.info(f"Busker {busker.__version__}"))
-    return rv
 
 
 def build_status_panel(parent: tk.Widget):
@@ -145,8 +124,9 @@ def build_gui(args: argparse.Namespace):
 
     rv.edit_pnl = build_edit_panel(base_split)
     book.add(rv.edit_pnl.split, text=rv.edit_pnl.name)
-    rv.log_pnl = build_log_panel(base_split)
-    book.add(rv.log_pnl.frame, text=rv.log_pnl.name)
+
+    rv.log_pnl = LogPanel(rv.clerk).build(base_split)
+    book.add(rv.log_pnl.frame, text="Log")
     rv.status_pnl = build_status_panel(base)
     rv.status_pnl.frame.grid(row=1, column=0, sticky="NESW")
 

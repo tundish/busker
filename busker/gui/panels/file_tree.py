@@ -107,7 +107,7 @@ class FileTreePanel(Assembly):
         scroll_bar = ttk.Scrollbar(frame, orient=tk.VERTICAL, command=tree_wgt.yview)
         scroll_bar.grid(row=0, column=1, sticky="NS")
         tree_wgt.configure(yscrollcommand=scroll_bar.set, selectmode="browse")
-        tree_wgt.bind('<<TreeviewSelect>>', self.on_select)
+        tree_wgt.bind("<<TreeviewSelect>>", self.on_select)  # ?
 
         self.build_context_menus(tree_wgt)
         self.build_content(tree_wgt, path=path)
