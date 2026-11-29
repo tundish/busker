@@ -76,29 +76,6 @@ class Clerk:
         self.messages = dict()
 
     @staticmethod
-    def select_tree_item(event=None, gui=None, parent=None):
-        logger = logging.getLogger("context_menu")
-        logger.info(f"{parent=} {event=}")
-        row = parent.identify_row(event.y)
-        parent.selection_set(row)
-        iid = parent.selection()
-        text = parent.item(iid, "text")
-        logger.info(f"selected {iid=} {text=}")
-
-    @staticmethod
-    def display_tree_item_context_menu(event=None, gui=None, parent=None):
-        logger = logging.getLogger("context_menu")
-        row = parent.identify_row(event.y)
-        parent.selection_set(row)
-        logger.info(f"{row=}")
-        # TODO: Pick the menu here.
-        try:
-            logger.info(event)
-            gui.menus[0].tk_popup(event.x_root, event.y_root)
-        finally:
-            gui.menus[0].grab_release()
-
-    @staticmethod
     def monitor(gui):
         logger = logging.getLogger("monitor")
 

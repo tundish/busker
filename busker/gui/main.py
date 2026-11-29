@@ -42,6 +42,7 @@ from busker.gui.menu import Scenario
 from busker.gui.theme import Theme
 
 from busker.gui.base import Assembly
+from busker.gui.panels.file_tree import FileTreePanel
 from busker.model.types import BackendType
 
 
@@ -55,63 +56,6 @@ Demo of multiple threads accessing the same Journal, eg:
 Need to manage the write lock, etc.
 
 """
-
-
-class TreePanel(Assembly):
-
-    def on_select(self, event=None):
-        self.logger.debug(f"selected {event}")
-
-    def build(self, parent: tk.Widget, **kwargs):
-        style = ttk.Style()
-        family = next(iter({"Courier New", "Liberation Mono", "Ubuntu Mono"}.intersection(set(tkfont.families()))))
-        self.logger.info(f"Selected font family '{family}'")
-        fonts = [
-            tkfont.Font(family=family, size=12, weight="bold"),
-            tkfont.Font(family=family, size=12, weight="normal"),
-        ]
-        style.configure("Treeview.Heading", font=fonts[0].actual(), rowheight=24)
-        style.configure("Treeview", font=fonts[1].actual(), rowheight=24)
-        frame = self.parts.frame = ttk.Frame(parent)
-        frame.columnconfigure(0, weight=1)
-        frame.columnconfigure(1, weight=0)
-        frame.rowconfigure(0, weight=1)
-
-        tree_wgt = self.parts.tree_wgt = ttk.Treeview(frame, show="tree headings", columns=("size", "modified"))
-        tree_wgt["columns"] = ("size", "saved")
-        tree_wgt.column("#0", minwidth=fonts[0].measure("0" * 36))
-        tree_wgt.column("#1", minwidth=fonts[0].measure("0" * 20))
-        tree_wgt.column("#2", minwidth=fonts[0].measure("0" * 6))
-        tree_wgt.grid(row=0, column=0, sticky="NESW")
-        scroll_bar = ttk.Scrollbar(frame, orient=tk.VERTICAL, command=tree_wgt.yview)
-        scroll_bar.grid(row=0, column=1, sticky="NS")
-        tree_wgt.configure(yscrollcommand=scroll_bar.set, selectmode="browse")
-        tree_wgt.bind('<<TreeviewSelect>>', self.on_select)
-        return self
-
-
-def build_context_menus(parent: tk.Widget):
-    logger = logging.getLogger("context_menu")
-    rv = SN()
-    rv.menus = [
-        tk.Menu(parent, tearoff=0, takefocus=1)
-    ]
-
-    rv.menus[0].add_command(label="Cut")
-    rv.menus[0].add_command(label="Copy")
-    rv.menus[0].add_command(label="Paste")
-    rv.menus[0].add_command(label="Reload", underline=1, accelerator="Ctrl+R")
-    rv.menus[0].add_separator()
-    rv.menus[0].add_command(label ="Rename")
-    parent.bind(
-        "<Button-3>",
-        partial(Clerk.select_tree_item, gui=rv, parent=parent)
-    )
-    parent.bind(
-        "<ButtonRelease-3>",
-        partial(Clerk.display_tree_item_context_menu, gui=rv, parent=parent)
-    )
-    return rv
 
 
 def build_log_panel(parent: tk.Widget):
@@ -209,13 +153,13 @@ def build_gui(args: argparse.Namespace):
     base_split = ttk.PanedWindow(base, orient=tk.HORIZONTAL)
     base_split.grid(row=0, column=0, sticky="NESW")
 
-    rv.tree_pnl = TreePanel(rv.clerk).build(base_split)
-    base_split.add(rv.tree_pnl.frame, weight=0)
+    rv.file_tree_pnl = FileTreePanel(rv.clerk).build(base_split)
+    base_split.add(rv.file_tree_pnl.frame, weight=0)
 
     # root.configure(menu=menubar)
     # https://tkdocs.com/tutorial/menus.html
-    rv.context_menus = build_context_menus(rv.tree_pnl.tree_wgt)
-    rv.content = build_content(rv.tree_pnl.tree_wgt, path=args.playlist)
+    # rv.context_menus = build_context_menus(rv.file_tree_pnl.tree_wgt)
+    rv.content = build_content(rv.file_tree_pnl.tree_wgt, path=args.playlist)
 
     book = ttk.Notebook(base_split)
     book.enable_traversal()

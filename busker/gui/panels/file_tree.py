@@ -1,0 +1,98 @@
+#!/usr/bin/env python
+#   encoding: utf-8
+
+# Copyright (C) 2026 D E Haynes
+# This file is part of busker.
+
+# Busker is free software: you can redistribute it and/or modify it under the terms of the
+# GNU General Public License as published by the Free Software Foundation, either version 3 of the License,
+# or (at your option) any later version.
+#
+# Busker is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+# the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+# See the GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License along with busker.
+# If not, see <https://www.gnu.org/licenses/>.
+
+from functools import partial
+import tkinter as tk
+from tkinter import ttk
+from tkinter import font as tkfont
+
+from busker.gui.base import Assembly
+
+
+class FileTreePanel(Assembly):
+
+    def on_select(self, event=None):
+        self.logger.debug(f"selected {event}")
+
+    def select_tree_item(self, event=None, parent=None):
+        self.logger.info(f"{parent=} {event=}")
+        row = parent.identify_row(event.y)
+        parent.selection_set(row)
+        iid = parent.selection()
+        text = parent.item(iid, "text")
+        self.logger.info(f"selected {iid=} {text=}")
+
+    def display_tree_item_context_menu(self, event=None, parent=None):
+        row = parent.identify_row(event.y)
+        parent.selection_set(row)
+        self.logger.info(f"{row=}")
+        # TODO: Pick the menu here.
+        try:
+            self.logger.info(event)
+            self.menus[0].tk_popup(event.x_root, event.y_root)
+        finally:
+            self.menus[0].grab_release()
+
+    def build_context_menus(self, parent: tk.Widget):
+        menus = self.parts.menus = [
+            tk.Menu(parent, tearoff=0, takefocus=1)
+        ]
+
+        menus[0].add_command(label="Cut")
+        menus[0].add_command(label="Copy")
+        menus[0].add_command(label="Paste")
+        menus[0].add_command(label="Reload", underline=1, accelerator="Ctrl+R")
+        menus[0].add_separator()
+        menus[0].add_command(label ="Rename")
+        parent.bind(
+            "<Button-3>",
+            partial(self.select_tree_item, parent=parent)
+        )
+        parent.bind(
+            "<ButtonRelease-3>",
+            partial(self.display_tree_item_context_menu, parent=parent)
+        )
+        return self
+
+    def build(self, parent: tk.Widget, **kwargs):
+        style = ttk.Style()
+        family = next(iter({"Courier New", "Liberation Mono", "Ubuntu Mono"}.intersection(set(tkfont.families()))))
+        self.logger.info(f"Selected font family '{family}'")
+        fonts = [
+            tkfont.Font(family=family, size=12, weight="bold"),
+            tkfont.Font(family=family, size=12, weight="normal"),
+        ]
+        style.configure("Treeview.Heading", font=fonts[0].actual(), rowheight=24)
+        style.configure("Treeview", font=fonts[1].actual(), rowheight=24)
+        frame = self.parts.frame = ttk.Frame(parent)
+        frame.columnconfigure(0, weight=1)
+        frame.columnconfigure(1, weight=0)
+        frame.rowconfigure(0, weight=1)
+
+        tree_wgt = self.parts.tree_wgt = ttk.Treeview(frame, show="tree headings", columns=("size", "modified"))
+        tree_wgt["columns"] = ("size", "saved")
+        tree_wgt.column("#0", minwidth=fonts[0].measure("0" * 36))
+        tree_wgt.column("#1", minwidth=fonts[0].measure("0" * 20))
+        tree_wgt.column("#2", minwidth=fonts[0].measure("0" * 6))
+        tree_wgt.grid(row=0, column=0, sticky="NESW")
+        scroll_bar = ttk.Scrollbar(frame, orient=tk.VERTICAL, command=tree_wgt.yview)
+        scroll_bar.grid(row=0, column=1, sticky="NS")
+        tree_wgt.configure(yscrollcommand=scroll_bar.set, selectmode="browse")
+        tree_wgt.bind('<<TreeviewSelect>>', self.on_select)
+
+        self.build_context_menus(tree_wgt)
+        return self
