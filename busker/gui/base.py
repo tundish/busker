@@ -17,18 +17,26 @@
 
 import datetime
 import logging
+from types import SimpleNamespace
 
 import tkinter as tk
 from tkinter import ttk
 from tkinter import font as tkfont
 
 
-class Themed:
-    """
-    """
+class Assembly:
 
-    def __init__(self, clerk: Clerk):
+    def __init__(self, clerk: Clerk, **kwargs):
+        self.logger = logging.getLogger(self.__class__.__name__)
+        self.parts = SimpleNamespace()
         self.clerk = clerk
 
-    def build(self, config: dict):
-        pass
+    def __getattr__(self, name):
+        return getattr(self.parts, name)
+
+    def build(self, parent: tk.Widget, **kwargs) -> Assembly:
+        return self
+
+
+class Themed(Assembly):
+    pass

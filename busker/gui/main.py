@@ -41,6 +41,7 @@ from busker.gui.menu import LogBridge
 from busker.gui.menu import Scenario
 from busker.gui.theme import Theme
 
+from busker.gui.base import Assembly
 from busker.model.types import BackendType
 
 
@@ -56,37 +57,37 @@ Need to manage the write lock, etc.
 """
 
 
-def build_tree_panel(parent: tk.Widget):
-    logger = logging.getLogger("tree_panel")
-    rv = SN()
-    style = ttk.Style()
-    family = next(iter({"Courier New", "Liberation Mono", "Ubuntu Mono"}.intersection(set(tkfont.families()))))
-    logger.info(f"Selected font family '{family}'")
-    fonts = [
-        tkfont.Font(family=family, size=12, weight="bold"),
-        tkfont.Font(family=family, size=12, weight="normal"),
-    ]
-    style.configure("Treeview.Heading", font=fonts[0].actual(), rowheight=24)
-    style.configure("Treeview", font=fonts[1].actual(), rowheight=24)
-    rv.frame = ttk.Frame(parent)
-    rv.frame.columnconfigure(0, weight=1)
-    rv.frame.columnconfigure(1, weight=0)
-    rv.frame.rowconfigure(0, weight=1)
+class TreePanel(Assembly):
 
-    def on_select(event=None):
-        logger.debug(f"selected {event}")
+    def on_select(self, event=None):
+        self.logger.debug(f"selected {event}")
 
-    rv.tree_wgt = ttk.Treeview(rv.frame, show="tree headings", columns=("size", "modified"))
-    rv.tree_wgt["columns"] = ("size", "saved")
-    rv.tree_wgt.column("#0", minwidth=fonts[0].measure("0" * 36))
-    rv.tree_wgt.column("#1", minwidth=fonts[0].measure("0" * 20))
-    rv.tree_wgt.column("#2", minwidth=fonts[0].measure("0" * 6))
-    rv.tree_wgt.grid(row=0, column=0, sticky="NESW")
-    scroll_bar = ttk.Scrollbar(rv.frame, orient=tk.VERTICAL, command=rv.tree_wgt.yview)
-    scroll_bar.grid(row=0, column=1, sticky="NS")
-    rv.tree_wgt.configure(yscrollcommand=scroll_bar.set, selectmode="browse")
-    rv.tree_wgt.bind('<<TreeviewSelect>>', on_select)
-    return rv
+    def build(self, parent: tk.Widget, **kwargs):
+        style = ttk.Style()
+        family = next(iter({"Courier New", "Liberation Mono", "Ubuntu Mono"}.intersection(set(tkfont.families()))))
+        self.logger.info(f"Selected font family '{family}'")
+        fonts = [
+            tkfont.Font(family=family, size=12, weight="bold"),
+            tkfont.Font(family=family, size=12, weight="normal"),
+        ]
+        style.configure("Treeview.Heading", font=fonts[0].actual(), rowheight=24)
+        style.configure("Treeview", font=fonts[1].actual(), rowheight=24)
+        frame = self.parts.frame = ttk.Frame(parent)
+        frame.columnconfigure(0, weight=1)
+        frame.columnconfigure(1, weight=0)
+        frame.rowconfigure(0, weight=1)
+
+        tree_wgt = self.parts.tree_wgt = ttk.Treeview(frame, show="tree headings", columns=("size", "modified"))
+        tree_wgt["columns"] = ("size", "saved")
+        tree_wgt.column("#0", minwidth=fonts[0].measure("0" * 36))
+        tree_wgt.column("#1", minwidth=fonts[0].measure("0" * 20))
+        tree_wgt.column("#2", minwidth=fonts[0].measure("0" * 6))
+        tree_wgt.grid(row=0, column=0, sticky="NESW")
+        scroll_bar = ttk.Scrollbar(frame, orient=tk.VERTICAL, command=tree_wgt.yview)
+        scroll_bar.grid(row=0, column=1, sticky="NS")
+        tree_wgt.configure(yscrollcommand=scroll_bar.set, selectmode="browse")
+        tree_wgt.bind('<<TreeviewSelect>>', self.on_select)
+        return self
 
 
 def build_context_menus(parent: tk.Widget):
@@ -208,7 +209,7 @@ def build_gui(args: argparse.Namespace):
     base_split = ttk.PanedWindow(base, orient=tk.HORIZONTAL)
     base_split.grid(row=0, column=0, sticky="NESW")
 
-    rv.tree_pnl = build_tree_panel(base_split)
+    rv.tree_pnl = TreePanel(rv.clerk).build(base_split)
     base_split.add(rv.tree_pnl.frame, weight=0)
 
     # root.configure(menu=menubar)

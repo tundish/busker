@@ -9,8 +9,11 @@ variant = ["light", "dark"]
 padx = 2
 pady = 2
 
-[[hints]]
+[[rules]]
+# Or hints?
 widget = "T*Box"
 all = []
 any = ["windows"]
 font = ["Helvetica", 12]
+foreground = [('pressed', 'red'), ('active', 'blue')],
+background = [('pressed', '!disabled', 'black'), ('active', 'white')]
