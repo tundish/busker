@@ -20,6 +20,12 @@ import logging
 
 import tkinter as tk
 
+try:
+    import pygments
+    import pygments.styles
+except ModuleNotFoundError:
+    pygments = None
+
 
 class Theme:
     """
@@ -35,3 +41,5 @@ class Theme:
 
     def __init__(self, root: tk.Widget = None):
         self.root = root
+        if pygments:
+            print(f"{list(pygments.styles.get_all_styles())=}")

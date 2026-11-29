@@ -101,7 +101,6 @@ def start():
 def main(args):
     args.playlist.mkdir(parents=True, exist_ok=True)
     gui = build_gui(args)
-    print(f"{gui.theme.theme_names=}")
     gui.root.mainloop()
     return 0
 
