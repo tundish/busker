@@ -16,27 +16,15 @@
 # If not, see <https://www.gnu.org/licenses/>.
 
 from collections import namedtuple
-import datetime
-from functools import partial
 import logging
 
 import tkinter as tk
-from tkinter import ttk
-from tkinter import font as tkfont
-try:
-    from tkinter.fontchooser import FontChooser
-except ModuleNotFoundError:
-    # < 3.16
-    FontChooser = None
-
-from types import SimpleNamespace as SN
-import queue
 
 
 class Theme:
     """
-    Provides validation and logical consistency.
-    Only loosely bound to a GUI.
+    Align GUI theme with Pygments style.
+    Incorporate Dark mode.
 
     see bootstack/widgets/theme_toggle
     # TODO: apply fnmatch selection of elements
@@ -45,11 +33,5 @@ class Theme:
 
     Params = namedtuple("ThemeParams", ["mode"])
 
-    def __init__(self, root):
+    def __init__(self, root: tk.Widget = None):
         self.root = root
-
-    @property
-    def theme_names(self):
-        style = ttk.Style()
-        print(f"{style.element_names()=}")
-        return style.theme_names()
