@@ -12,20 +12,172 @@ variant = ["light", "dark"]
 padx = 2
 pady = 2
 
-[palette]
-space = "rgb"
-
-[[palette.blocks]]
-name = "base"
-
-[[palette.blocks]]
-name = "accent"
-
 [[rules]]
 # Or hints?
 widget = "T*Box"
 all = []
 any = ["windows"]
 font = ["Helvetica", 12]
-foreground = [('pressed', 'red'), ('active', 'blue')],
-background = [('pressed', '!disabled', 'black'), ('active', 'white')]
+foreground = [["pressed", "red"], ["active", "blue"]]
+background = [["pressed", "!disabled", "black"], ["active", "white"]]
+
+[[palette.shadows]]
+hex          = "#002b36"
+"16/8"       = "8/4"
+termcol      = "brblack"
+"xterm/hex"  = ["234", "#1c1c1c"]
+rgb          = [0, 43, 54]
+hsb          = [193, 100, 21]
+name         = "base03"
+"L*A*B"      = [15, -12, -12]
+
+[[palette.shadows]]
+hex          = "#073642"
+"16/8"       = "0/4"
+termcol      = "black"
+"xterm/hex"  = ["235", "#262626"]
+rgb          = [7, 54, 66]
+hsb          = [192, 90, 26]
+name         = "base02"
+"L*A*B"      = [20, -12, -12]
+
+[[palette.fabrics]]
+hex          = "#586e75"
+"16/8"       = "10/7"
+termcol      = "brgreen"
+"xterm/hex"  = ["240", "#585858"]
+rgb          = [88, 110, 117]
+hsb          = [194, 25, 46]
+name         = "base01"
+"L*A*B"      = [45, -7, -7]
+
+[[palette.fabrics]]
+hex          = "#657b83"
+"16/8"       = "11/7"
+termcol      = "bryellow"
+"xterm/hex"  = ["241", "#626262"]
+rgb          = [101, 123, 131]
+hsb          = [195, 23, 51]
+name         = "base00"
+"L*A*B"      = [50, -7, -7]
+
+[[palette.fabrics]]
+hex          = "#839496"
+"16/8"       = "12/6"
+termcol      = "brblue"
+"xterm/hex"  = ["244", "#808080"]
+rgb          = [131, 148, 150]
+hsb          = [186, 13, 59]
+name         = "base0"
+"L*A*B"      = [60, -6, -3]
+
+[[palette.fabrics]]
+hex          = "#93a1a1"
+"16/8"       = "14/4"
+termcol      = "brcyan"
+"xterm/hex"  = ["245", "#8a8a8a"]
+rgb          = [147, 161, 161]
+hsb          = [180, 9, 63]
+name         = "base1"
+"L*A*B"      = [65, -5, -2]
+
+[[palette.pallids]]
+hex          = "#eee8d5"
+"16/8"       = "7/7"
+termcol      = "white"
+"xterm/hex"  = ["254", "#e4e4e4"]
+rgb          = [238, 232, 213]
+hsb          = [44, 11, 93]
+name         = "base2"
+"L*A*B"      = [92, 0, 10]
+
+[[palette.pallids]]
+hex          = "#fdf6e3"
+"16/8"       = "15/7"
+termcol      = "brwhite"
+"xterm/hex"  = ["230", "#ffffd7"]
+rgb          = [253, 246, 227]
+hsb          = [44, 10, 99]
+name         = "base3"
+"L*A*B"      = [97, 0, 10]
+
+[[palette.accents]]
+hex          = "#b58900"
+"16/8"       = "3/3"
+termcol      = "yellow"
+"xterm/hex"  = ["136", "#af8700"]
+rgb          = [181, 137, 0]
+hsb          = [45, 100, 71]
+name         = "yellow"
+"L*A*B"      = [60, 10, 65]
+
+[[palette.accents]]
+hex          = "#cb4b16"
+"16/8"       = "9/3"
+termcol      = "brred"
+"xterm/hex"  = ["166", "#d75f00"]
+rgb          = [203, 75, 22]
+hsb          = [18, 89, 80]
+name         = "orange"
+"L*A*B"      = [50, 50, 55]
+
+[[palette.accents]]
+hex          = "#dc322f"
+"16/8"       = "1/1"
+termcol      = "red"
+"xterm/hex"  = ["160", "#d70000"]
+rgb          = [220, 50, 47]
+hsb          = [1, 79, 86]
+name         = "red"
+"L*A*B"      = [50, 65, 45]
+
+[[palette.accents]]
+hex          = "#d33682"
+"16/8"       = "5/5"
+termcol      = "magenta"
+"xterm/hex"  = ["125", "#af005f"]
+rgb          = [211, 54, 130]
+hsb          = [331, 74, 83]
+name         = "magenta"
+"L*A*B"      = [50, 65, -5]
+
+[[palette.accents]]
+hex          = "#6c71c4"
+"16/8"       = "13/5"
+termcol      = "brmagenta"
+"xterm/hex"  = ["61", "#5f5faf"]
+rgb          = [108, 113, 196]
+hsb          = [237, 45, 77]
+name         = "violet"
+"L*A*B"      = [50, 15, -45]
+
+[[palette.accents]]
+hex          = "#268bd2"
+"16/8"       = "4/4"
+termcol      = "blue"
+"xterm/hex"  = ["33", "#0087ff"]
+rgb          = [38, 139, 210]
+hsb          = [205, 82, 82]
+name         = "blue"
+"L*A*B"      = [55, -10, -45]
+
+[[palette.accents]]
+hex          = "#2aa198"
+"16/8"       = "6/6"
+termcol      = "cyan"
+"xterm/hex"  = ["37", "#00afaf"]
+rgb          = [42, 161, 152]
+hsb          = [175, 74, 63]
+name         = "cyan"
+"L*A*B"      = [60, -35, -5]
+
+[[palette.accents]]
+hex          = "#859900"
+"16/8"       = "2/2"
+termcol      = "green"
+"xterm/hex"  = ["64", "#5f8700"]
+rgb          = [133, 153, 0]
+hsb          = [68, 100, 60]
+name         = "green"
+"L*A*B"      = [60, -20, 65]
+
