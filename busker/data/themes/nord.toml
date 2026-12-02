@@ -1,0 +1,68 @@
+[metadata]
+
+[metadata.urls]
+origin = "https://www.nordtheme.com"
+
+[[palette.shadows]]
+hex          = "#2e3440"
+name         = "nord0"
+
+[[palette.shadows]]
+hex          = "#3b4252"
+name         = "nord1"
+
+[[palette.shadows]]
+hex          = "#434c5e"
+name         = "nord2"
+
+[[palette.shadows]]
+hex          = "#4c566a"
+name         = "nord3"
+
+[[palette.pallids]]
+hex          = "#d8dee9"
+name         = "nord4"
+
+[[palette.pallids]]
+hex          = "#e5e9f0"
+name         = "nord5"
+
+[[palette.pallids]]
+hex          = "#eceff4"
+name         = "nord6"
+
+[[palette.fabrics]]
+hex          = "#5e81ac"
+name         = "nord10"
+
+[[palette.fabrics]]
+hex          = "#81a1c1"
+name         = "nord9"
+
+[[palette.fabrics]]
+hex          = "#88c0d0"
+name         = "nord8"
+
+[[palette.fabrics]]
+hex          = "#8fbcbb"
+name         = "nord7"
+
+[[palette.accents]]
+hex          = "#bf616a"
+name         = "nord11"
+
+[[palette.accents]]
+hex          = "#d08770"
+name         = "nord12"
+
+[[palette.accents]]
+hex          = "#ebcb8b"
+name         = "nord13"
+
+[[palette.accents]]
+hex          = "#a3be8c"
+name         = "nord14"
+
+[[palette.accents]]
+hex          = "#b48ead"
+name         = "nord15"
