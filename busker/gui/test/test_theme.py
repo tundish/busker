@@ -16,6 +16,8 @@
 # If not, see <https://www.gnu.org/licenses/>.
 
 
+import importlib.resources
+import tomllib
 import unittest
 from unittest import mock
 
@@ -24,7 +26,14 @@ from busker.gui.theme import Theme
 
 class ThemeTests(unittest.TestCase):
 
+    def setUp(self):
+        self.themes = dict()
+        for theme_name in ("solarized",):
+            with importlib.resources.path("busker.data", f"themes/{theme_name}.toml") as path:
+                text = path.read_text()
+            self.themes[theme_name] = tomllib.loads(text)
+
     def test_theme_no_tk(self):
         theme = Theme()
         self.assertTrue(theme)
-
+        print(self.themes)
