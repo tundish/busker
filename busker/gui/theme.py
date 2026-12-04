@@ -34,6 +34,13 @@ class Theme:
 
     see bootstack/widgets/theme_toggle
     # TODO: apply fnmatch selection of elements
+    # README: https://tkdocs.com/shipman/ttk-layouts.html
+    # READMEL https://tkdocs.com/shipman/ttk-map.html
+
+    background='black',
+    foreground='white',
+    highlightthickness='20',
+    font=('Helvetica', 18, 'bold'))
 
     """
 

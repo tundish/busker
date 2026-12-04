@@ -28,6 +28,7 @@ import queue
 
 class Message:
     """
+    Event objects
         `serial`
         : The serial number of the event.
         `num`
