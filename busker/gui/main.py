@@ -55,12 +55,13 @@ Need to manage the write lock, etc.
 
 
 def build_gui(args: argparse.Namespace):
-    rv = SN(root=(root:=tk.Tk()), clerk=Clerk(root), theme=Theme(root))
-    rv.root.title(f"Busker {busker.__version__}")
-    rv.root.columnconfigure(0, weight=1)
-    rv.root.rowconfigure(0, weight=1)
+    kwargs = vars(args)
+    rv = SN(clerk=Clerk(**kwargs), theme=Theme(root:=tk.Tk(), **kwargs))
+    root.title(f"Busker {busker.__version__}")
+    root.columnconfigure(0, weight=1)
+    root.rowconfigure(0, weight=1)
 
-    base = ttk.Frame(rv.root)
+    base = ttk.Frame(root)
     base.columnconfigure(0, weight=1)
     base.rowconfigure(0, weight=1)
     base.rowconfigure(1, weight=0)
@@ -86,11 +87,11 @@ def build_gui(args: argparse.Namespace):
 
     # rv.main_menu = build_main_menu(base, gui=rv)
     rv.menu_strip = MenuStripPanel(rv.clerk).build(base)
-    rv.root.configure(menu=rv.menu_strip.menu)
+    root.configure(menu=rv.menu_strip.menu)
     base.grid(row=0, column=0, sticky="NESW")
-    rv.root.grid()
+    root.grid()
 
-    rv.root.after(500, Clerk.monitor, rv)
+    # root.after(500, Clerk.monitor, rv)
     return rv
 
 
@@ -101,7 +102,7 @@ def start():
 def main(args):
     args.playlist.mkdir(parents=True, exist_ok=True)
     gui = build_gui(args)
-    gui.root.mainloop()
+    gui.theme.root.mainloop()
     return 0
 
 
@@ -111,6 +112,10 @@ def parser():
     rv.add_argument(
         "--debug", action="store_true", default=False,
         help=f"Display debug logs"
+    )
+    rv.add_argument(
+        "--capture-styles", dest="capture", action="store_true", default=False,
+        help=f"Capture GUI styles"
     )
     rv.add_argument(
         "--playlist", type=pathlib.Path,

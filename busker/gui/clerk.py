@@ -72,7 +72,7 @@ class Clerk:
 
     """
 
-    def __init__(self, root: tk.Widget = None):
+    def __init__(self, root: tk.Widget = None, **kwargs):
         self.root = root
         self.messages = dict()
 

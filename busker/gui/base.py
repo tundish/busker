@@ -40,3 +40,10 @@ class Assembly:
 
 class Themed(Assembly):
     pass
+
+    def get_layout(self):
+        pass
+
+    def get_style(self):
+        pass
+

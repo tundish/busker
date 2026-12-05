@@ -46,7 +46,8 @@ class Theme:
 
     Params = namedtuple("ThemeParams", ["mode"])
 
-    def __init__(self, root: tk.Widget = None):
+    def __init__(self, root: tk.Widget = None, capture: bool = False, **kwargs):
         self.root = root
         if pygments:
-            print(f"{list(pygments.styles.get_all_styles())=}")
+            # print(f"{list(pygments.styles.get_all_styles())=}")
+            pass
