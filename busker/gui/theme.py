@@ -17,6 +17,7 @@
 
 from collections import namedtuple
 import logging
+import platform
 
 import tkinter as tk
 from tkinter import ttk
@@ -47,9 +48,9 @@ class Theme:
 
     Params = namedtuple("ThemeParams", ["mode"])
 
-    def __init__(self, root: tk.Widget = None, capture: bool = False, **kwargs):
+    def __init__(self, root: tk.Widget = None, style_capture_en: bool = False, **kwargs):
         self.root = root
-        self.capture = capture
+        self.style_capture_en = style_capture_en
         if pygments:
             # print(f"{list(pygments.styles.get_all_styles())=}")
             pass
@@ -59,23 +60,14 @@ class Theme:
         for child in parent.winfo_children():
             yield from self.walk_layout(child)
 
-    def load_theme(self, theme_name):
-        # TODO
-        # self.root.theme_create(theme_name, theme_parent: str, theme_settings: dict)
-        pass
+    def export_themes(self, *theme_names, **kwargs):
+        platform_alias = platform.system_alias(platform.system(), platform.release(), platform.version())
+        style = ttk.Style(self.root)
+        for theme_name in theme_names:
+            style.theme_use(theme_name)
+            print(f"{platform_alias=}")
+            print(f"{platform.uname()=}")
 
-    def use(self, theme_name: str):
-        # Emits <<ThemeChanged>>
-        self.root.theme_use(theme_name)
-        pass
- 
-    def on_select_theme(self, event: tk.Event = None, **kwargs):
-        if self.capture:
-            children = list(self.walk_layout(self.root))
-            print(f"{children=}")
-
-            style = ttk.Style(self.root)
-            theme_name = style.theme_use()
             print(f"{theme_name=}")
 
             element_names = style.element_names()
@@ -86,3 +78,12 @@ class Theme:
                     val = style.lookup(element_name, element_option)
                     print(f"{element_option=} {val=}")
 
+    def load_theme(self, theme_name):
+        # TODO
+        # self.root.theme_create(theme_name, theme_parent: str, theme_settings: dict)
+        pass
+
+    def use(self, theme_name: str, dark_mode: bool = False):
+        # Emits <<ThemeChanged>>
+        self.root.theme_use(theme_name)
+        pass

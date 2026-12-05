@@ -114,7 +114,7 @@ def parser():
         help=f"Display debug logs"
     )
     rv.add_argument(
-        "--capture-styles", dest="capture", action="store_true", default=False,
+        "--capture-styles", dest="style_capture_en", action="store_true", default=False,
         help=f"Capture GUI styles"
     )
     rv.add_argument(

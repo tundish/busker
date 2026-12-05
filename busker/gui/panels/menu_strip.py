@@ -51,20 +51,29 @@ class MenuStripPanel(Themed):
 
         theme_mode_var = tk.BooleanVar(master=theme_menu)
         theme_name_var = tk.StringVar(master=theme_menu)
-        theme_menu.add_checkbutton(label="Dark mode", var=theme_mode_var, command=self.theme.on_select_theme)
-
 
         style = ttk.Style()
-        # for theme_name in self.clerk.theme_names:
-        for theme_name in style.theme_names():
-            theme_menu.add_radiobutton(label=theme_name, var=theme_name_var)
+        if self.theme.style_capture_en:
+            theme_menu.add_command(label="Export", underline=1, command=self.on_export_theme)
+
+        theme_menu.add_checkbutton(label="Dark mode", var=theme_mode_var)
 
         if FontChooser is not None:  # FIXME: Do in Theme
             font_chooser = FontChooser(title="Global Font", command=self.set_global_font)
             theme_menu.add_command(label="Fonts...", underline=0, command=font_chooser.show)
+
+        # for theme_name in self.clerk.theme_names:
+        for theme_name in style.theme_names():
+            func = partial(style.theme_use, theme_name)
+            theme_menu.add_radiobutton(label=f"Tk {theme_name.title()}", var=theme_name_var, command=func)
 
         menu.add_command(label="Help", underline=0)
         # menu.add_command(label="Reload", underline=0, accelerator="Ctrl+R", command=on_select)
         # parent.bind("<Button-3>", do_popup)
         # parent.bind('<ButtonRelease-3>', do_popup)
         return self
+ 
+    def on_export_theme(self, event: tk.Event = None, **kwargs):
+        style = ttk.Style(self.theme.root)
+        theme_name = style.theme_use()
+        self.theme.export_themes(theme_name)
