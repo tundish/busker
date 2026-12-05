@@ -19,6 +19,7 @@ from collections import namedtuple
 import logging
 
 import tkinter as tk
+from tkinter import ttk
 
 try:
     import pygments
@@ -72,3 +73,16 @@ class Theme:
         if self.capture:
             children = list(self.walk_layout(self.root))
             print(f"{children=}")
+
+            style = ttk.Style(self.root)
+            theme_name = style.theme_use()
+            print(f"{theme_name=}")
+
+            element_names = style.element_names()
+            for element_name in element_names:
+                print(f"{element_name=}")
+                element_options = style.element_options(element_name)
+                for element_option in element_options:
+                    val = style.lookup(element_name, element_option)
+                    print(f"{element_option=} {val=}")
+
