@@ -39,7 +39,10 @@ class Assembly:
 
 
 class Themed(Assembly):
-    pass
+
+    def __init__(self, clerk: Clerk, theme: Theme, **kwargs):
+        self.theme = theme
+        super().__init__(clerk, **kwargs)
 
     def get_layout(self):
         pass

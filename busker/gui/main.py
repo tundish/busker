@@ -86,7 +86,7 @@ def build_gui(args: argparse.Namespace):
     rv.status_pnl.frame.grid(row=1, column=0, sticky="NESW")
 
     # rv.main_menu = build_main_menu(base, gui=rv)
-    rv.menu_strip = MenuStripPanel(rv.clerk).build(base)
+    rv.menu_strip = MenuStripPanel(rv.clerk, rv.theme).build(base)
     root.configure(menu=rv.menu_strip.menu)
     base.grid(row=0, column=0, sticky="NESW")
     root.grid()

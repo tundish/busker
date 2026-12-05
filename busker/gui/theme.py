@@ -48,6 +48,27 @@ class Theme:
 
     def __init__(self, root: tk.Widget = None, capture: bool = False, **kwargs):
         self.root = root
+        self.capture = capture
         if pygments:
             # print(f"{list(pygments.styles.get_all_styles())=}")
             pass
+
+    def walk_layout(self, parent: tk.Widget):
+        yield parent
+        for child in parent.winfo_children():
+            yield from self.walk_layout(child)
+
+    def load_theme(self, theme_name):
+        # TODO
+        # self.root.theme_create(theme_name, theme_parent: str, theme_settings: dict)
+        pass
+
+    def use(self, theme_name: str):
+        # Emits <<ThemeChanged>>
+        self.root.theme_use(theme_name)
+        pass
+ 
+    def on_select_theme(self, event: tk.Event = None, **kwargs):
+        if self.capture:
+            children = list(self.walk_layout(self.root))
+            print(f"{children=}")

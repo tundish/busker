@@ -27,11 +27,11 @@ except ModuleNotFoundError:
     # < 3.16
     FontChooser = None
 
-from busker.gui.base import Assembly
+from busker.gui.base import Themed
 from busker.gui.menu import Scenario
 
 
-class MenuStripPanel(Assembly):
+class MenuStripPanel(Themed):
 
     def on_select(self, event : tk.Event = None):
         self.logger.info(f"selected {event}")
@@ -39,7 +39,7 @@ class MenuStripPanel(Assembly):
     def set_global_font(self, font: tkfont.Font = None):
         self.logger.info(font)
 
-    def build(self, parent: tk.Widget) -> Assembly:
+    def build(self, parent: ttk.Widget) -> Assembly:
         menu = self.parts.menu = tk.Menu(parent, tearoff=0, takefocus=1)
         menu.add_command(label="File", underline=0)
 
@@ -51,7 +51,7 @@ class MenuStripPanel(Assembly):
 
         theme_mode_var = tk.BooleanVar(master=theme_menu)
         theme_name_var = tk.StringVar(master=theme_menu)
-        theme_menu.add_checkbutton(label="Dark mode", var=theme_mode_var)
+        theme_menu.add_checkbutton(label="Dark mode", var=theme_mode_var, command=self.theme.on_select_theme)
 
 
         style = ttk.Style()
