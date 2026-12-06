@@ -39,6 +39,8 @@ from busker.gui.panels.file_tree import FileTreePanel
 from busker.gui.panels.log import LogPanel
 from busker.gui.panels.menu_strip import MenuStripPanel
 from busker.gui.panels.status import StatusPanel
+
+from busker.main import Console
 from busker.model.types import BackendType
 
 
@@ -92,6 +94,7 @@ def build_gui(args: argparse.Namespace):
     base.grid(row=0, column=0, sticky="NESW")
     root.grid()
 
+    rv.clerk.resolve_lenses(*Console.journal_lenses)
     # root.after(500, Clerk.monitor, rv)
     return rv
 

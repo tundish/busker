@@ -18,6 +18,7 @@
 import datetime
 from functools import partial
 import logging
+import pkgutil
 
 import tkinter as tk
 from tkinter import ttk
@@ -25,6 +26,9 @@ from tkinter import font as tkfont
 
 from types import SimpleNamespace as SN
 import queue
+
+from busker.engine.engine import Engine
+
 
 class Message:
     """
@@ -73,8 +77,18 @@ class Clerk:
     """
 
     def __init__(self, root: tk.Widget = None, **kwargs):
+        self.logger = logging.getLogger(self.__class__.__name__)
         self.root = root
-        self.messages = dict()
+        self.lenses = []
+        self.scenarios = dict()
+
+        # self.messages = dict()
+
+    def resolve_lenses(self, *args):
+        for spec in args:
+            obj = pkgutil.resolve_name(spec)
+            self.lenses.append(obj)
+            self.logger.info(f"Loaded lens {obj}")
 
     @staticmethod
     def monitor(gui):
@@ -92,6 +106,7 @@ class Clerk:
         gui.root.after(150, Clerk.monitor, gui)
 
 
+    """
     def register(self, new_evt, callable_):
         def fn(evt: tk.Event):
             pass
@@ -103,3 +118,4 @@ class Clerk:
 
     def dispatch(self, evt):
         self.root.event_generate(tk_evt, **kwargs)
+    """
