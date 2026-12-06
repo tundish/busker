@@ -15,74 +15,8 @@
 # You should have received a copy of the GNU General Public License along with busker.
 # If not, see <https://www.gnu.org/licenses/>.
 
-import asyncio
-from collections.abc import Generator
-import dataclasses
-import itertools
 import logging
-import operator
-import pathlib
-import tempfile
-import time
-import tkinter as tk
 import queue
-import weakref
-
-
-import busker
-from busker.model.journal import Journal
-from busker.model.types import BackendType
-
-"""
-Demo of multiple threads accessing the same Journal, eg:
-    + A thread running an asyncio web stack
-    + A continuous mapper / design rule checker
-    + A backend text console
-    + A sync / backup thread
-
-Need to manage the write lock, etc.
-
-"""
-
-
-class Scenario:
-    "A manager of journals"
-
-    instances = weakref.WeakValueDictionary()
-
-    @classmethod
-    def discover(cls, playlist_path: pathlib.Path):
-        patterns = [playlist_path.glob(f"*/*{i}") for t in BackendType for i in t.value]
-        resources = sorted(path for pattern in patterns for path in pattern)
-        return [
-            cls(parent, *children)
-            for parent, children in itertools.groupby(resources, key=operator.attrgetter("parent"))
-        ]
-
-    @staticmethod
-    def stats(path):
-        return dict(
-            mtime=time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(path.stat().st_mtime)),
-            size=f"{path.stat().st_size/1E3:0.3f}K" if path.is_file() else "",
-        )
-
-    def __init__(self, path: pathlib.Path, *args: tuple[Journal], **kwargs):
-        # TODO: Temporary session directory?
-        self.path = path
-        self.args = list(args)
-
-    def __repr__(self):
-        return f"{self.path.name}@{self.path.parent.as_posix()}"
-
-    def clone(self, name, debug=False):
-        with tempfile.TemporaryDirectory(prefix="busker_", delete=not debug) as temp_dir:
-            temp_path = pathlib.Path(temp_dir)
-            # TODO: get journal write locks.
-
-    @property
-    def journals(self):
-        # TODO: Discover
-        return self.args
 
 
 class LogBridge(logging.Handler):

@@ -28,7 +28,6 @@ except ModuleNotFoundError:
     FontChooser = None
 
 from busker.gui.base import Themed
-from busker.gui.menu import Scenario
 
 
 class MenuStripPanel(Themed):

@@ -22,7 +22,7 @@ from tkinter import ttk
 from tkinter import font as tkfont
 
 from busker.gui.base import Assembly
-from busker.gui.menu import Scenario
+from busker.scenario import Scenario
 
 
 class FileTreePanel(Assembly):
@@ -79,7 +79,7 @@ class FileTreePanel(Assembly):
     def build_content(self, tree: tk.Widget, path=None):
         scenarios = self.parts.content = Scenario.discover(path)
         # TODO: create Journal and store on clerk
-        self.logger.info(content)
+        self.logger.info(scenarios)
         for s in scenarios:
             try:
                 s_iid = tree.insert("", "end", repr(s), text=repr(s), values=[i or "" for i in s.stats(s.path).values()])

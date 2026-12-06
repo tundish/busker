@@ -1,0 +1,80 @@
+#!/usr/bin/env python
+#   encoding: utf-8
+
+# Copyright (C) 2026 D E Haynes
+# This file is part of busker.
+
+# Busker is free software: you can redistribute it and/or modify it under the terms of the
+# GNU General Public License as published by the Free Software Foundation, either version 3 of the License,
+# or (at your option) any later version.
+#
+# Busker is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+# the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+# See the GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License along with busker.
+# If not, see <https://www.gnu.org/licenses/>.
+
+import itertools
+import logging
+import operator
+import pathlib
+import tempfile
+import time
+import weakref
+
+
+import busker
+from busker.model.journal import Journal
+from busker.model.types import BackendType
+
+"""
+Demo of multiple threads accessing the same Journal, eg:
+    + A thread running an asyncio web stack
+    + A continuous mapper / design rule checker
+    + A backend text console
+    + A sync / backup thread
+
+Need to manage the write lock, etc.
+
+"""
+
+
+class Scenario:
+    "A manager of journals"
+
+    instances = weakref.WeakValueDictionary()
+
+    @classmethod
+    def discover(cls, playlist_path: pathlib.Path):
+        patterns = [playlist_path.glob(f"*/*{i}") for t in BackendType for i in t.value]
+        resources = sorted(path for pattern in patterns for path in pattern)
+        return [
+            cls(parent, *children)
+            for parent, children in itertools.groupby(resources, key=operator.attrgetter("parent"))
+        ]
+
+    @staticmethod
+    def stats(path):
+        return dict(
+            mtime=time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(path.stat().st_mtime)),
+            size=f"{path.stat().st_size/1E3:0.3f}K" if path.is_file() else "",
+        )
+
+    def __init__(self, path: pathlib.Path, *args: tuple[Journal], **kwargs):
+        # TODO: Temporary session directory?
+        self.path = path
+        self.args = list(args)
+
+    def __repr__(self):
+        return f"{self.path.name}@{self.path.parent.as_posix()}"
+
+    def clone(self, name, debug=False):
+        with tempfile.TemporaryDirectory(prefix="busker_", delete=not debug) as temp_dir:
+            temp_path = pathlib.Path(temp_dir)
+            # TODO: get journal write locks.
+
+    @property
+    def journals(self):
+        # TODO: Discover
+        return self.args
