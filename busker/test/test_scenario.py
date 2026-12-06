@@ -15,10 +15,44 @@
 # You should have received a copy of the GNU General Public License along with busker.
 # If not, see <https://www.gnu.org/licenses/>.
 
+import pathlib
+import shutil
+import tempfile
+import textwrap
+import time
 import unittest
+
+import busker
+from busker.scenario import Scenario
 
 
 class ScenarioTests(unittest.TestCase):
 
+    template = textwrap.dedent("""
+    {{"seal": {seal}, "busker": "{version}", "type": "text/plain"}}
+
+    Origin: {path}
+
+    """).lstrip()
+
     def setUp(self):
-        pass
+        self.root = pathlib.Path(tempfile.mkdtemp(prefix="test_"))
+        for sub in "abc":
+            parent = self.root.joinpath(sub)
+            parent.mkdir()
+            for n in range(3):
+                seal = time.strftime("%Y%m%d%H%M%S")
+                path = parent.joinpath(f"test-{n:02d}.rht")
+                text = self.template.format(seal=seal, version=busker.__version__, path=path)
+                path.write_text(text)
+
+    def tearDown(self):
+        paths = list(self.root.glob("*/*.rht"))
+        shutil.rmtree(self.root)
+        self.assertFalse(self.root.exists())
+
+    def test_copy_journal(self):
+        self.fail(self.root)
+
+    def test_delete_journal(self):
+        self.fail(self.root)
