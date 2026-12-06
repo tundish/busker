@@ -38,6 +38,14 @@ class FileTreePanel(Assembly):
         text = parent.item(iid, "text")
         self.logger.info(f"selected {iid=} {text=}")
 
+    def action_tree_item(self, event=None, parent=None):
+        self.logger.info(f"{parent=} {event=}")
+        row = parent.identify_row(event.y)
+        parent.selection_set(row)
+        iid = parent.selection()
+        text = parent.item(iid, "text")
+        self.logger.info(f"activated {iid=} {text=}")
+
     def display_tree_item_context_menu(self, event=None, parent=None):
         row = parent.identify_row(event.y)
         parent.selection_set(row)
@@ -60,10 +68,8 @@ class FileTreePanel(Assembly):
         menus[0].add_command(label="Reload", underline=1, accelerator="Ctrl+R")
         menus[0].add_separator()
         menus[0].add_command(label ="Rename")
-        parent.bind(
-            "<Button-3>",
-            partial(self.select_tree_item, parent=parent)
-        )
+        parent.bind("<Button-1>", partial(self.select_tree_item, parent=parent))
+        parent.bind("<Button-3>", partial(self.action_tree_item, parent=parent))
         parent.bind(
             "<ButtonRelease-3>",
             partial(self.display_tree_item_context_menu, parent=parent)
@@ -84,15 +90,19 @@ class FileTreePanel(Assembly):
         return self
 
     def build(self, parent: tk.Widget, path: pathlib.Path = None, **kwargs):
+        super().build(parent, path=path)
+
         style = ttk.Style()
         family = next(iter({"Courier New", "Liberation Mono", "Ubuntu Mono"}.intersection(set(tkfont.families()))))
         self.logger.info(f"Selected font family '{family}'")
+        """
         fonts = [
             tkfont.Font(family=family, size=12, weight="bold"),
             tkfont.Font(family=family, size=12, weight="normal"),
         ]
         style.configure("Treeview.Heading", font=fonts[0].actual(), rowheight=24)
         style.configure("Treeview", font=fonts[1].actual(), rowheight=24)
+        """
         frame = self.parts.frame = ttk.Frame(parent)
         frame.columnconfigure(0, weight=1)
         frame.columnconfigure(1, weight=0)
@@ -100,9 +110,11 @@ class FileTreePanel(Assembly):
 
         tree_wgt = self.parts.tree_wgt = ttk.Treeview(frame, show="tree headings", columns=("size", "modified"))
         tree_wgt["columns"] = ("size", "saved")
+        """
         tree_wgt.column("#0", minwidth=fonts[0].measure("0" * 36))
         tree_wgt.column("#1", minwidth=fonts[0].measure("0" * 20))
         tree_wgt.column("#2", minwidth=fonts[0].measure("0" * 6))
+        """
         tree_wgt.grid(row=0, column=0, sticky="NESW")
         scroll_bar = ttk.Scrollbar(frame, orient=tk.VERTICAL, command=tree_wgt.yview)
         scroll_bar.grid(row=0, column=1, sticky="NS")

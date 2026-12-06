@@ -20,6 +20,7 @@ import datetime
 from functools import partial
 import logging
 import pathlib
+import pkgutil
 import tkinter as tk
 from tkinter import ttk
 from tkinter import font as tkfont

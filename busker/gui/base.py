@@ -29,12 +29,14 @@ class Assembly:
     def __init__(self, clerk: Clerk, **kwargs):
         self.logger = logging.getLogger(self.__class__.__name__)
         self.parts = SimpleNamespace()
+        self.parent = None
         self.clerk = clerk
 
     def __getattr__(self, name):
         return getattr(self.parts, name)
 
     def build(self, parent: tk.Widget, **kwargs) -> Assembly:
+        self.parent = parent
         return self
 
 
