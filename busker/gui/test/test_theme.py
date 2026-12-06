@@ -36,4 +36,10 @@ class ThemeTests(unittest.TestCase):
     def test_theme_no_tk(self):
         theme = Theme()
         self.assertTrue(theme)
-        print(self.themes)
+
+    def test_theme_format_styles(self):
+        data = {}
+        theme = Theme()
+        rv = theme.format_styles(data)
+        self.assertIsInstance(rv, dict)
+        self.assertIn("metadata", rv)
