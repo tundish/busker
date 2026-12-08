@@ -64,7 +64,7 @@ class ScenarioTests(unittest.TestCase):
                 self.assertTrue(all(i in s.instances for i in s._items))
                 s.close()
                 self.assertTrue(all(i in s.instances for i in s._items))
-
+            print(f"{s.journals=}")
 
     def test_copy_journal(self):
         scenarios = Scenario.build(self.root)

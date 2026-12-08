@@ -57,8 +57,8 @@ class Scenario:
         patterns = [playlist_path.glob(f"*/*{i}") for t in BackendType for i in t.value]
         resources = sorted(path for pattern in patterns for path in pattern)
         return [
-            cls(parent, *children)
-            for parent, children in itertools.groupby(resources, key=operator.attrgetter("parent"))
+            cls(*children)
+            for _, children in itertools.groupby(resources, key=operator.attrgetter("parent"))
         ]
 
     @staticmethod
@@ -68,8 +68,7 @@ class Scenario:
             size=f"{path.stat().st_size/1E3:0.3f}K" if path.is_file() else "",
         )
 
-    def __init__(self, path: pathlib.Path, *args: tuple[Path], **kwargs):
-        self.path = path
+    def __init__(self, *args: tuple[Path], **kwargs):
         self._items = list(args)
 
     def __repr__(self):
@@ -100,6 +99,5 @@ class Scenario:
             # TODO: get journal write locks.
 
     @property
-    def journals(self):
-        # TODO: Discover
-        return self.args
+    def journals(self) -> dict[Path, Journal]:
+        return {k: self.instances[k] for k in self._items if k in self.instances}
