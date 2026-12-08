@@ -51,8 +51,24 @@ class ScenarioTests(unittest.TestCase):
         shutil.rmtree(self.root)
         self.assertFalse(self.root.exists())
 
+    def test_discover_playlist(self):
+        scenarios = Scenario.discover(self.root)
+        self.assertEqual(len(scenarios), 3)
+
+    def test_open_close(self):
+        scenarios = Scenario.discover(self.root)
+        for n, s in enumerate(scenarios):
+            with self.subTest(n=n, s=s):
+                self.assertFalse(any(i in s.instances for i in s._items))
+                self.assertTrue(s.open())
+                self.assertTrue(all(i in s.instances for i in s._items))
+                s.close()
+                self.assertTrue(all(i in s.instances for i in s._items))
+
+
     def test_copy_journal(self):
-        self.fail(self.root)
+        scenarios = Scenario.build(self.root)
+        self.fail(scenarios)
 
     def test_delete_journal(self):
         self.fail(self.root)

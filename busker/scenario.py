@@ -15,6 +15,9 @@
 # You should have received a copy of the GNU General Public License along with busker.
 # If not, see <https://www.gnu.org/licenses/>.
 
+from collections import UserDict
+from collections import UserList
+from collections import UserString
 import itertools
 import logging
 import operator
@@ -26,7 +29,11 @@ import weakref
 
 import busker
 from busker.model.journal import Journal
+from busker.model.multipart import Multipart
+from busker.model.types import Adaptor
 from busker.model.types import BackendType
+from busker.model.types import Lens
+from busker.model.types import Selector
 
 """
 Demo of multiple threads accessing the same Journal, eg:
@@ -61,13 +68,31 @@ class Scenario:
             size=f"{path.stat().st_size/1E3:0.3f}K" if path.is_file() else "",
         )
 
-    def __init__(self, path: pathlib.Path, *args: tuple[Journal], **kwargs):
-        # TODO: Temporary session directory?
+    def __init__(self, path: pathlib.Path, *args: tuple[Path], **kwargs):
         self.path = path
-        self.args = list(args)
+        self._items = list(args)
 
     def __repr__(self):
         return f"{self.path.name}@{self.path.parent.as_posix()}"
+
+    def __enter__(self):
+        self.open()
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        return bool(self.close())
+
+    def open(self, *args: tuple[Lens | Selector]) -> Path | None:
+        rv = []
+        for item in self._items:
+            adaptor = Multipart(factory={dict: UserDict, list: UserList, str: UserString})
+            if item not in self.instances:
+                self.instances[item] = Journal(adaptor, *args, uri=item)
+                rv.append(item)
+        return rv
+
+    def close(self) -> None:
+        pass
 
     def clone(self, name, debug=False):
         with tempfile.TemporaryDirectory(prefix="busker_", delete=not debug) as temp_dir:
