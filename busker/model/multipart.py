@@ -257,8 +257,11 @@ class Multipart(Adaptor):
                 except (SyntaxError, ValueError) as err:
                     self._logger.error(f"Invalid Literal. Pos: {d.end()}", exc_info=True)
                     return
-                except json.JSONDecodeError:
+                except (TypeError) as err:
                     self._logger.error(f"Invalid Data. Pos: {d.end()}", exc_info=True)
+                    return
+                except json.JSONDecodeError:
+                    self._logger.error(f"Invalid Syntax. Pos: {d.end()}", exc_info=True)
                     return
 
             elif type(payload) in self._factory:

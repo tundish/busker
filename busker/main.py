@@ -38,6 +38,7 @@ except ModuleNotFoundError:
 from spiki.speechmark import SpeechMark
 
 from busker.engine.engine import Engine
+from busker.scenario import Scenario
 
 # <@0> xxx  # Route to engine index 0
 # <> xxx    # Route to console
@@ -234,7 +235,7 @@ def parser():
         help=f"Specify plugin list {Console.plugin_classes}"
     )
     rv.add_argument(
-        "--lens", action="append", default=(default := Console.journal_lenses),
+        "--lens", action="append", default=(default := Scenario.journal_lenses),
         help=f"Specify lens list {default}"
     )
     rv.add_argument(

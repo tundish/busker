@@ -24,14 +24,17 @@ import unittest
 
 import busker
 from busker.scenario import Scenario
+from busker.engine.engine import Engine
 
 
 class ScenarioTests(unittest.TestCase):
 
     template = textwrap.dedent("""
-    {{"seal": {seal}, "busker": "{version}", "type": "text/plain"}}
-
-    Origin: {path}
+    {{"seal": {seal}, "busker": "{version}", "type": "data/python"}}
+    {{
+    "type": "marking",
+    "name": "test",
+    }}
 
     """).lstrip()
 
@@ -64,7 +67,7 @@ class ScenarioTests(unittest.TestCase):
                 self.assertTrue(all(i in s.instances for i in s._items))
                 s.close()
                 self.assertTrue(all(i in s.instances for i in s._items))
-            print(f"{s.journals=}")
+                self.assertTrue(all(isinstance(i, Engine) for i in s.instances.values()))
 
     def test_copy_journal(self):
         scenarios = Scenario.build(self.root)

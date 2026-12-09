@@ -21,15 +21,16 @@ from collections import UserString
 import itertools
 import logging
 import operator
+import os.path
 import pathlib
+import pkgutil
 import tempfile
 import time
 import weakref
 
 
 import busker
-from busker.model.journal import Journal
-from busker.model.multipart import Multipart
+from busker.engine.engine import Engine
 from busker.model.types import Adaptor
 from busker.model.types import BackendType
 from busker.model.types import Lens
@@ -51,9 +52,15 @@ class Scenario:
     "A manager of journals"
 
     instances = weakref.WeakValueDictionary()
+    journal_lenses = [
+        "busker.model.descent:Descent",
+        "busker.model.search:Search",
+        "busker.model.syntax:Syntax",
+        "busker.model.travel:Travel",
+    ]
 
     @classmethod
-    def discover(cls, playlist_path: pathlib.Path):
+    def discover(cls, playlist_path: pathlib.Path) -> list[Scenario]:
         patterns = [playlist_path.glob(f"*/*{i}") for t in BackendType for i in t.value]
         resources = sorted(path for pattern in patterns for path in pattern)
         return [
@@ -81,17 +88,22 @@ class Scenario:
     def __exit__(self, exc_type, exc_val, exc_tb):
         return bool(self.close())
 
+    @property
+    def path(self):
+        return pathlib.Path(os.path.commonpath(self._items)).resolve()
+
     def open(self, *args: tuple[Lens | Selector]) -> Path | None:
         rv = []
+        lenses = [pkgutil.resolve_name(i) for i in self.journal_lenses]
         for item in self._items:
-            adaptor = Multipart(factory={dict: UserDict, list: UserList, str: UserString})
             if item not in self.instances:
-                self.instances[item] = Journal(adaptor, *args, uri=item)
+                self.instances[item] = Engine.build(*lenses, path=item)
                 rv.append(item)
         return rv
 
     def close(self) -> None:
-        pass
+        for i in self.engines.values():
+            i.listen = False
 
     def clone(self, name, debug=False):
         with tempfile.TemporaryDirectory(prefix="busker_", delete=not debug) as temp_dir:
@@ -99,5 +111,5 @@ class Scenario:
             # TODO: get journal write locks.
 
     @property
-    def journals(self) -> dict[Path, Journal]:
+    def engines(self) -> dict[Path, Engine]:
         return {k: self.instances[k] for k in self._items if k in self.instances}
