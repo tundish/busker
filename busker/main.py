@@ -160,7 +160,7 @@ class Console:
 
         self.logger.info("Closing down...")
         for engine in self.engines:
-            engine.listen = False
+            engine.stop()
             time.sleep(0)
         return
 

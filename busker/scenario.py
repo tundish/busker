@@ -103,7 +103,7 @@ class Scenario:
 
     def close(self) -> None:
         for i in self.engines.values():
-            i.listen = False
+            i.stop()
 
     def clone(self, name, debug=False):
         with tempfile.TemporaryDirectory(prefix="busker_", delete=not debug) as temp_dir:

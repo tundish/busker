@@ -44,7 +44,7 @@ class EngineTests(unittest.TestCase):
             self.engine = Engine.build(*lenses, path=path)
 
     def tearDown(self):
-        self.engine.listen = False
+        self.engine.stop()
         time.sleep(0)
 
     def test_world_marker(self):

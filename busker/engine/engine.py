@@ -127,7 +127,7 @@ class Engine(Resident):
         self.scene = queue.PriorityQueue()
         self.journal = journal
         self.future = None
-        self.listen = True
+        self.enable = True
         self.mechanism = Mechanism()
         self.turn = 0
         self.clip = 0
@@ -158,7 +158,7 @@ class Engine(Resident):
         if not self.validate_journal():
             return
 
-        while self.listen and self.turn < limit:
+        while self.enable and self.turn < limit:
             try:
                 text = self.queues[0].get(block=True, timeout=timeout)
             except queue.Empty:
@@ -296,12 +296,17 @@ class Engine(Resident):
     def run(self, **kwargs):
         if not self.journal:
             raise self.InternalError("No journal attached")
+        self.enable = True
         self.future = self.executor.submit(self, **kwargs)
         self.future.add_done_callback(self.cleanup)
         return self
 
+    def stop(self):
+        self.enable = False
+
     def cleanup(self, future):
         self.logger.info("Terminated")
+        self.enable = True
         try:
             self.logger.debug(f"return: {future.result()!s}")
         except Exception as err:
