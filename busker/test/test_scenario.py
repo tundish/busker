@@ -15,6 +15,7 @@
 # You should have received a copy of the GNU General Public License along with busker.
 # If not, see <https://www.gnu.org/licenses/>.
 
+import logging
 import pathlib
 import shutil
 import tempfile
@@ -68,6 +69,20 @@ class ScenarioTests(unittest.TestCase):
                 s.close()
                 self.assertTrue(all(i in s.instances for i in s._items))
                 self.assertTrue(all(isinstance(i, Engine) for i in s.instances.values()))
+
+    def test_engine_attributes(self):
+        scenarios = Scenario.discover(self.root)
+        with self.assertLogs(scenarios[0].logger, level=logging.DEBUG) as log_context:
+            with scenarios[0] as scenario:
+                self.assertEqual(scenario.path, self.root.joinpath("a"))
+                engine = next(iter(scenario.engines.values()))
+                self.assertTrue(engine.enable)
+                self.assertEqual(engine.turn, 0)
+                self.assertTrue(any(str(engine.journal.uri) in i for i in log_context.output))
+                engine.queues[0].put("?")
+                time.sleep(0.2)
+                self.assertEqual(engine.turn, 1)
+                self.assertTrue(engine.queues[0].empty())
 
     def test_copy_journal(self):
         scenarios = Scenario.build(self.root)

@@ -76,13 +76,16 @@ class Scenario:
         )
 
     def __init__(self, *args: tuple[Path], **kwargs):
+        self.logger = logging.getLogger(self.__class__.__name__)
         self._items = list(args)
 
     def __repr__(self):
         return f"{self.path.name}@{self.path.parent.as_posix()}"
 
     def __enter__(self):
-        self.open()
+        items = self.open()
+        for item in items:
+            self.logger.debug(f"Opened {item}")
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
