@@ -36,6 +36,7 @@ import pathlib
 import threading
 
 from busker.model.types import Adaptor
+from busker.model.types import BackendType
 from busker.model.types import Element
 from busker.model.types import ElementType
 from busker.model.types import Frame
@@ -228,3 +229,11 @@ class Journal:
             rv = list(adaptor.scan(data, **kwargs))
             _ = self.model  # Re-initialize model
             return rv
+
+    def save(self, uri: pathlib.Path | str = None):
+        if self.adaptor.backend != BackendType.RHT_TXT:
+            raise NotImplementedError
+        with (self.write_lock, pathlib.Path(uri).open(mode="w") as f):
+            text = f"{self.adaptor!s}\n"
+            f.write(text)
+            return len(text)

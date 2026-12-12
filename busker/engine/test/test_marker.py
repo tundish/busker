@@ -20,6 +20,7 @@ from collections import UserDict
 from collections import UserList
 from collections import UserString
 import importlib.resources
+import pathlib
 import tempfile
 import textwrap
 import unittest
@@ -425,9 +426,11 @@ class MarkerTests(unittest.TestCase):
             }
         )
         items = list(adaptor.scan(self.text))
-        with tempfile.NamedTemporaryFile(suffix=".rht") as temp_file:
-            journal = Journal(adaptor, Travel, uri=temp_file.name)
-            adaptor.save(temp_file.name)
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = pathlib.Path(temp_dir, "test.rht")
+            journal = Journal(adaptor, Travel, uri="test.rht")
+            journal.save(path)
+            self.assertTrue(path.read_text())
 
     def test_marker_move(self):
         adaptor = Multipart(

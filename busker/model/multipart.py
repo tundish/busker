@@ -56,6 +56,8 @@ from collections import defaultdict
 from collections import UserDict
 from collections import UserList
 from collections import UserString
+import dataclasses
+import io
 import json
 import logging
 import pathlib
@@ -145,18 +147,6 @@ class Multipart(Adaptor):
 
         """
         return uri.read_text()
-
-    def save(self, uri: str | pathlib.Path) -> str:
-        """
-        Save the document to a file.
-
-        `uri`
-        : A path-like object to the new file.
-
-        """
-        text = str(self)
-        uri.write_text(text)
-        return text
 
     def scan(
         self,
@@ -289,7 +279,12 @@ class Multipart(Adaptor):
                 if isinstance(i, ast.AST):
                     yield json.dumps(dict(header, type="code/python", path=k), sort_keys=False)
                     yield ast.unparse(i)
-                elif isinstance(i, (dict, list, UserDict, UserList)):
+                    continue
+
+                if dataclasses.is_dataclass(i):
+                    i = dataclasses.asdict(i)
+
+                if isinstance(i, (dict, list, UserDict, UserList)):
                     yield json.dumps(dict(header, type="data/python", path=k), sort_keys=False)
                     if safe:
                         yield pprint.saferepr(i)
