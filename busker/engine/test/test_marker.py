@@ -20,6 +20,7 @@ from collections import UserDict
 from collections import UserList
 from collections import UserString
 import importlib.resources
+import tempfile
 import textwrap
 import unittest
 
@@ -416,6 +417,17 @@ class MarkerTests(unittest.TestCase):
             rv = marker.jump(path, bend=bend)
             self.assertEqual(rv["tick"], 1)
             self.assertEqual(rv["axis"], bend)
+
+    def test_marker_save(self):
+        adaptor = Multipart(
+            factory={
+                dict: UserDict, list: UserList, str: UserString, "marking": Marker
+            }
+        )
+        items = list(adaptor.scan(self.text))
+        with tempfile.NamedTemporaryFile(suffix=".rht") as temp_file:
+            journal = Journal(adaptor, Travel, uri=temp_file.name)
+            adaptor.save(temp_file.name)
 
     def test_marker_move(self):
         adaptor = Multipart(
