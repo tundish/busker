@@ -84,9 +84,15 @@ class ScenarioTests(unittest.TestCase):
                 self.assertEqual(engine.turn, 1)
                 self.assertTrue(engine.queues[0].empty())
 
+                engine.journal.adaptor.save(engine.journal.uri)
+
     def test_copy_journal(self):
         scenarios = Scenario.build(self.root)
         self.fail(scenarios)
 
     def test_delete_journal(self):
-        self.fail(self.root)
+        scenarios = Scenario.discover(self.root)
+        with self.assertLogs(scenarios[0].logger, level=logging.DEBUG) as log_context:
+            with scenarios[0] as scenario:
+                engine = next(iter(scenario.engines.values()))
+                engine.journal.adaptor.save(engine.journal.uri)
