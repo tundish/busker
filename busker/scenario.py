@@ -133,8 +133,12 @@ class Scenario:
             i.stop()
 
     def clone(self, origin: Engine, debug=False):
-        original_name = origin.journal.uri.name
-        return original_name
+        original_uri = origin.journal.uri
+        avoid = [i.stem for i in self.engines]
+        next_uri = original_uri.parent.joinpath(self.uri_next(
+            original_uri.stem, avoid=avoid
+        )).with_suffix(original_uri.suffix)
+        return next_uri
 
     @property
     def engines(self) -> dict[Path, Engine]:
