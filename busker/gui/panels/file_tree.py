@@ -85,7 +85,7 @@ class FileTreePanel(Assembly):
                 s_iid = tree.insert("", "end", repr(s), text=repr(s), values=[i or "" for i in s.stats(s.path).values()])
             except tk.TclError as err:
                 logger.warning(err)
-            for n, j in enumerate(s.journals):
+            for n, j in enumerate(s.engines.values()):
                 j_iid = tree.insert(s_iid, "end", j.name, text=j.name, values=[i or "" for i in s.stats(j).values()])
 
         return self

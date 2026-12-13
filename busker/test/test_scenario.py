@@ -55,6 +55,13 @@ class ScenarioTests(unittest.TestCase):
         shutil.rmtree(self.root)
         self.assertFalse(self.root.exists())
 
+    def test_uri_next(self):
+        self.assertEqual(Scenario.uri_fields("test-00"), ("test", 0))
+        self.assertEqual(Scenario.uri_next("test"), "test-00")
+        self.assertEqual(Scenario.uri_next("test-00"), "test-01")
+        self.assertEqual(Scenario.uri_next("test-02-01"), "test-02-03")
+        self.assertEqual(Scenario.uri_next("test-00", avoid=["test-01", "test-02"]), "test-03")
+
     def test_discover_playlist(self):
         scenarios = Scenario.discover(self.root)
         self.assertEqual(len(scenarios), 3)
@@ -87,11 +94,17 @@ class ScenarioTests(unittest.TestCase):
                 rv = engine.journal.save(engine.journal.uri)
                 self.assertEqual(rv, 223)
 
-    def test_copy_journal(self):
-        scenarios = Scenario.build(self.root)
-        self.fail(scenarios)
+    def test_clone_engine(self):
+        scenarios = Scenario.discover(self.root)
+        with scenarios[0] as scenario:
+            self.assertEqual(len(scenario.engines), 3)
+            engine = next(iter(scenario.engines.values()))
+            clone = scenario.clone(engine)
+            self.assertIsInstance(clone, Engine)
+            self.assertIsNot(engine, clone)
+            self.assertEqual(len(scenario.engines), 4)
 
-    def test_delete_journal(self):
+    def test_delete_engine(self):
         scenarios = Scenario.discover(self.root)
         with self.assertLogs(scenarios[0].logger, level=logging.DEBUG) as log_context:
             with scenarios[0] as scenario:

@@ -24,6 +24,7 @@ import operator
 import os.path
 import pathlib
 import pkgutil
+import re
 import tempfile
 import time
 import weakref
@@ -69,6 +70,29 @@ class Scenario:
         ]
 
     @staticmethod
+    def uri_fields(name: str):
+        parts = re.split(r"[_-]+", name)
+        return tuple(int(i) if i.isdigit() else i for i in parts)
+
+    @staticmethod
+    def uri_next(name: str, avoid: list[str] = [], sep="-", fmt="{0:02d}"):
+        avoid_ints = {j for i in avoid + [name] for j in Scenario.uri_fields(i) if isinstance(j, int)}
+        fields = list(Scenario.uri_fields(name))
+        try:
+            int_index = len(fields) - next(n for n, val in enumerate(reversed(fields)) if isinstance(val, int)) - 1
+        except StopIteration:
+            fields.append(fmt.format(0))
+            return sep.join(fields)
+
+        int_next = fields[int_index]
+        while int_next in avoid_ints:
+            int_next += 1
+
+        fields[int_index] = int_next
+        fields = [fmt.format(i) if isinstance(i, int) else i for i in fields]
+        return sep.join(fields)
+
+    @staticmethod
     def stats(path):
         return dict(
             mtime=time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(path.stat().st_mtime)),
@@ -108,10 +132,9 @@ class Scenario:
         for i in self.engines.values():
             i.stop()
 
-    def clone(self, name, debug=False):
-        with tempfile.TemporaryDirectory(prefix="busker_", delete=not debug) as temp_dir:
-            temp_path = pathlib.Path(temp_dir)
-            # TODO: get journal write locks.
+    def clone(self, origin: Engine, debug=False):
+        original_name = origin.journal.uri.name
+        return original_name
 
     @property
     def engines(self) -> dict[Path, Engine]:
