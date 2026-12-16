@@ -70,12 +70,12 @@ class Scenario:
         ]
 
     @staticmethod
-    def uri_fields(name: str):
+    def uri_fields(name: str) -> tuple:
         parts = re.split(r"[_-]+", name)
         return tuple(int(i) if i.isdigit() else i for i in parts)
 
     @staticmethod
-    def uri_next(name: str, avoid: list[str] = [], sep="-", fmt="{0:02d}"):
+    def uri_next(name: str, avoid: list[str] = [], sep="-", fmt="{0:02d}") -> str:
         avoid_ints = {j for i in avoid + [name] for j in Scenario.uri_fields(i) if isinstance(j, int)}
         fields = list(Scenario.uri_fields(name))
         try:

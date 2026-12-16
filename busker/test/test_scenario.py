@@ -103,6 +103,7 @@ class ScenarioTests(unittest.TestCase):
             self.assertIsInstance(clone, Engine)
             self.assertIsNot(engine, clone)
             self.assertEqual(len(scenario.engines), 4)
+            self.assertTrue(clone.journal.adaptor.uri.exists())
 
     def test_delete_engine(self):
         scenarios = Scenario.discover(self.root)
