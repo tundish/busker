@@ -92,7 +92,7 @@ class ScenarioTests(unittest.TestCase):
                 self.assertTrue(engine.queues[0].empty())
 
                 rv = engine.journal.save(engine.journal.uri)
-                self.assertEqual(rv, 223)
+                self.assertEqual(rv, 216)
 
     def test_clone_engine(self):
         scenarios = Scenario.discover(self.root)

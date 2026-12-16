@@ -144,6 +144,7 @@ class Scenario:
 
         lenses = [pkgutil.resolve_name(i) for i in self.journal_lenses]
         rv = Engine.build(*lenses, path=next_uri)
+        self._items.append(next_uri)
         self.instances[next_uri] = rv
         return rv
 
