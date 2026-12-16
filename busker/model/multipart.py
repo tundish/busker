@@ -282,7 +282,10 @@ class Multipart(Adaptor):
                     continue
 
                 if dataclasses.is_dataclass(i):
-                    i = dataclasses.asdict(i)
+                    try:
+                        i = i.to_dict()
+                    except AttributeError:
+                        i = dataclasses.asdict(i)
 
                 if isinstance(i, (dict, list, UserDict, UserList)):
                     yield json.dumps(dict(header, type="data/python", path=k), sort_keys=False)

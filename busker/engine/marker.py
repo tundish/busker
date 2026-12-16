@@ -45,6 +45,9 @@ class Marker:
         self.type = ElementType.MARKING.value
         self.memo = Counter(self.memo)
 
+    def to_dict(self) -> dict:
+        return dict(dataclasses.asdict(self), memo=dict(self.memo))
+
     def jump(self, path: tuple, cost: Number=0, bend: tuple = None, **kwargs) -> dict:
         if self.span is not None and cost > self.span:
             return {}
