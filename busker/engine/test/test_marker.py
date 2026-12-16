@@ -19,6 +19,7 @@ from collections import Counter
 from collections import UserDict
 from collections import UserList
 from collections import UserString
+import dataclasses
 import importlib.resources
 import pathlib
 import tempfile
@@ -327,6 +328,16 @@ class MarkerTests(unittest.TestCase):
         self.assertIsInstance(rv, Marker)
         self.assertEqual(rv.mark, ())
         self.assertEqual(rv.type, ElementType.MARKING.value)
+
+    def test_marker_to_dict(self):
+        params = dict(name="test_marker")
+        m = Marker(**params)
+        m.memo[()] = 1 + 0.5j
+        rv = m.to_dict()
+        for f in dataclasses.fields(m):
+            self.assertIn(f.name, rv)
+        self.assertEqual(rv["axis"], (0, 1))
+        self.assertEqual(rv["memo"], {(): 1 + 0.5j})
 
     def test_marker_via_text(self):
         adaptor = Multipart(

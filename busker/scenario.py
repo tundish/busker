@@ -138,7 +138,14 @@ class Scenario:
         next_uri = original_uri.parent.joinpath(self.uri_next(
             original_uri.stem, avoid=avoid
         )).with_suffix(original_uri.suffix)
-        return next_uri
+
+        text_len = origin.journal.save(next_uri)
+        self.logger.info(f"Saved {text_len} chars to {next_uri}")
+
+        lenses = [pkgutil.resolve_name(i) for i in self.journal_lenses]
+        rv = Engine.build(*lenses, path=next_uri)
+        self.instances[next_uri] = rv
+        return rv
 
     @property
     def engines(self) -> dict[Path, Engine]:

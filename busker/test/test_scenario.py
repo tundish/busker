@@ -96,13 +96,14 @@ class ScenarioTests(unittest.TestCase):
 
     def test_clone_engine(self):
         scenarios = Scenario.discover(self.root)
-        with scenarios[0] as scenario:
-            self.assertEqual(len(scenario.engines), 3)
-            engine = next(iter(scenario.engines.values()))
-            clone = scenario.clone(engine)
-            self.assertIsInstance(clone, Engine)
-            self.assertIsNot(engine, clone)
-            self.assertEqual(len(scenario.engines), 4)
+        with self.assertLogs(scenarios[0].logger, level=logging.DEBUG) as log_context:
+            with scenarios[0] as scenario:
+                self.assertEqual(len(scenario.engines), 3)
+                engine = next(iter(scenario.engines.values()))
+                clone = scenario.clone(engine)
+                self.assertIsInstance(clone, Engine)
+                self.assertIsNot(engine, clone)
+                self.assertEqual(len(scenario.engines), 4)
 
     def test_delete_engine(self):
         scenarios = Scenario.discover(self.root)
