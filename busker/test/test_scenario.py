@@ -110,5 +110,8 @@ class ScenarioTests(unittest.TestCase):
         scenarios = Scenario.discover(self.root)
         with self.assertLogs(scenarios[0].logger, level=logging.DEBUG) as log_context:
             with scenarios[0] as scenario:
+                self.assertEqual(len(scenario.engines), 3)
                 engine = next(iter(scenario.engines.values()))
-                engine.journal.save(engine.journal.uri)
+                scenario.delete(engine)
+                self.assertEqual(len(scenario.engines), 2)
+                self.assertFalse(engine.journal.uri.exists())

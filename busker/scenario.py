@@ -148,6 +148,12 @@ class Scenario:
         self.instances[next_uri] = rv
         return rv
 
+    def delete(self, engine: Engine, debug=False):
+        engine.stop()
+        with engine.journal.write_lock:
+            self._items.remove(engine.journal.uri)
+            engine.journal.uri.unlink()
+
     @property
     def engines(self) -> dict[Path, Engine]:
         return {k: self.instances[k] for k in self._items if k in self.instances}
