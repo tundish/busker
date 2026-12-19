@@ -18,6 +18,8 @@
 from functools import partial
 import pathlib
 import tkinter as tk
+import tkinter.filedialog as tkfd
+import tkinter.messagebox as tkmb
 from tkinter import ttk
 from tkinter import font as tkfont
 
@@ -28,6 +30,7 @@ except ModuleNotFoundError:
     FontChooser = None
 
 from busker.gui.base import Themed
+from busker.scenario import Scenario
 
 
 class MenuStripPanel(Themed):
@@ -40,7 +43,14 @@ class MenuStripPanel(Themed):
 
     def build(self, parent: ttk.Widget) -> Assembly:
         menu = self.parts.menu = tk.Menu(parent, tearoff=0, takefocus=1)
-        menu.add_command(label="File", underline=0)
+        file_menu = tk.Menu(parent)
+        menu.add_cascade(menu=file_menu, label="File", underline=0)
+
+        new_menu = tk.Menu(parent)
+        file_menu.add_cascade(menu=new_menu, label="New", underline=0)
+        open_menu = tk.Menu(parent)
+        file_menu.add_cascade(menu=open_menu, label="Open", underline=0)
+        open_menu.add_command(label="Workspace", underline=0, command=self.on_file_open_workspace)
 
         view_menu = tk.Menu(parent)
         menu.add_cascade(menu=view_menu, label="View", underline=0)
@@ -72,6 +82,21 @@ class MenuStripPanel(Themed):
         # parent.bind('<ButtonRelease-3>', do_popup)
         return self
  
+    def on_file_open_workspace(self, event: tk.Event = None, **kwargs):
+        rv = tkfd.askdirectory(mustexist=False)
+        path = pathlib.Path(rv)
+        scenarios = Scenario.discover(path)
+        if not scenarios:
+            text = (
+                "No .rht files were found in any subfolder of the one you selected.\n\n"
+                "A Busker workspace should have at least one subdirectory which contains a .rht file."
+            )
+            tkmb.showwarning(title="Missing", message=text)
+            return
+
+        # self.clerk.scenarios.update(scenarios)
+        # Send virtual event
+
     def on_export_theme(self, event: tk.Event = None, **kwargs):
         style = ttk.Style(self.theme.root)
         theme_name = style.theme_use()
