@@ -96,6 +96,7 @@ class MenuStripPanel(Themed):
 
         # self.clerk.scenarios.update(scenarios)
         # Send virtual event
+        self.clerk.root.event_generate("<<file_open>>")
 
     def on_export_theme(self, event: tk.Event = None, **kwargs):
         style = ttk.Style(self.theme.root)

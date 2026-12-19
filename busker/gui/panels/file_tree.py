@@ -125,4 +125,10 @@ class FileTreePanel(Assembly):
         self.build_context_menus(tree_wgt)
         self.build_content(tree_wgt, path=path)
 
+        self.clerk.root.bind("<<file_open>>", self.on_file_open)
         return self
+
+    def on_file_open(self, event: tk.Event=None):
+        # TODO: Load scenarios from clerk as content
+        print(f"{event=}")
+        self.logger.info("Boo!")

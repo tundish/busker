@@ -59,7 +59,7 @@ Need to manage the write lock, etc.
 
 def build_gui(args: argparse.Namespace):
     kwargs = vars(args)
-    rv = SN(clerk=Clerk(**kwargs), theme=Theme(root:=tk.Tk(), **kwargs))
+    rv = SN(clerk=Clerk(root:=tk.Tk(), **kwargs), theme=Theme(root, **kwargs))
     root.title(f"Busker {busker.__version__}")
     root.columnconfigure(0, weight=1)
     root.rowconfigure(0, weight=1)
