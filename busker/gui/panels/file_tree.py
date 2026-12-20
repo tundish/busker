@@ -77,10 +77,7 @@ class FileTreePanel(Assembly):
         return self
 
     def build_content(self, tree: tk.Widget, path=None):
-        scenarios = self.parts.content = Scenario.discover(path)
-        # TODO: create Journal and store on clerk
-        self.logger.info(scenarios)
-        for s in scenarios:
+        for s in self.clerk.scenarios.values():
             try:
                 s_iid = tree.insert("", "end", repr(s), text=repr(s), values=[i or "" for i in s.stats(s.path).values()])
             except tk.TclError as err:
@@ -129,6 +126,4 @@ class FileTreePanel(Assembly):
         return self
 
     def on_file_open(self, event: tk.Event=None):
-        # TODO: Load scenarios from clerk as content
-        print(f"{event=}")
-        self.logger.info("Boo!")
+        self.build_content(self.parts.tree_wgt)

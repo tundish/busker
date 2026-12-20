@@ -94,7 +94,7 @@ class MenuStripPanel(Themed):
             tkmb.showwarning(title="Missing", message=text)
             return
 
-        # self.clerk.scenarios.update(scenarios)
+        self.clerk.scenarios.update({i.path: i for i in scenarios})  # FIXME!
         # Send virtual event
         self.clerk.root.event_generate("<<file_open>>")
 
