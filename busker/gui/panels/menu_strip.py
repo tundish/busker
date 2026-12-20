@@ -42,20 +42,20 @@ class MenuStripPanel(Themed):
         self.logger.info(font)
 
     def build(self, parent: ttk.Widget) -> Assembly:
-        menu = self.parts.menu = tk.Menu(parent, tearoff=0, takefocus=1)
-        file_menu = tk.Menu(parent)
+        menu = self.parts.menu = tk.Menu(parent, tearoff=False, takefocus=1)
+        file_menu = tk.Menu(parent, tearoff=False)
         menu.add_cascade(menu=file_menu, label="File", underline=0)
 
-        new_menu = tk.Menu(parent)
+        new_menu = tk.Menu(parent, tearoff=False)
         file_menu.add_cascade(menu=new_menu, label="New", underline=0)
-        open_menu = tk.Menu(parent)
+        open_menu = tk.Menu(parent, tearoff=False)
         file_menu.add_cascade(menu=open_menu, label="Open", underline=0)
         open_menu.add_command(label="Workspace", underline=0, command=self.on_file_open_workspace)
 
-        view_menu = tk.Menu(parent)
+        view_menu = tk.Menu(parent, tearoff=False)
         menu.add_cascade(menu=view_menu, label="View", underline=0)
 
-        theme_menu = tk.Menu(master=view_menu, tearoff=False)
+        theme_menu = tk.Menu(master=view_menu, tearoff=True)
         view_menu.add_cascade(menu=theme_menu, label="Theme", underline=0)
 
         theme_mode_var = tk.BooleanVar(master=theme_menu)
