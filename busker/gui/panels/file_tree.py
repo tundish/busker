@@ -76,19 +76,27 @@ class FileTreePanel(Assembly):
         )
         return self
 
-    def build_content(self, tree: tk.Widget, path=None):
-        for s in self.clerk.scenarios.values():
+    def update_view(self, tree: tk.Widget, path=None):
+        for item in tree.get_children():
+            tree.delete(item)
+
+        path_len = 0
+        for p, s in self.clerk.scenarios.items():
+            path_len = max(path_len, len(repr(s)))
             try:
                 s_iid = tree.insert("", "end", repr(s), text=repr(s), values=[i or "" for i in s.stats(s.path).values()])
             except tk.TclError as err:
                 logger.warning(err)
-            for n, j in enumerate(s.engines.values()):
-                j_iid = tree.insert(s_iid, "end", j.name, text=j.name, values=[i or "" for i in s.stats(j).values()])
+            for n, e in enumerate(s.engines.values()):
+                uri = e.journal.uri
+                e_iid = tree.insert(s_iid, "end", uri.name, text=uri.name, values=[i or "" for i in s.stats(uri).values()])
 
+        tree.column("#0", minwidth=8 * path_len)
+        tree.column("#1", minwidth=160)
         return self
 
-    def build(self, parent: tk.Widget, path: pathlib.Path = None, **kwargs):
-        super().build(parent, path=path)
+    def build(self, parent: tk.Widget, **kwargs):
+        super().build(parent)
 
         style = ttk.Style()
         family = next(iter({"Courier New", "Liberation Mono", "Ubuntu Mono"}.intersection(set(tkfont.families()))))
@@ -120,10 +128,10 @@ class FileTreePanel(Assembly):
         tree_wgt.bind("<<TreeviewSelect>>", self.on_select)  # ?
 
         self.build_context_menus(tree_wgt)
-        self.build_content(tree_wgt, path=path)
+        self.update_view(tree_wgt)
 
         self.clerk.root.bind("<<file_open>>", self.on_file_open)
         return self
 
     def on_file_open(self, event: tk.Event=None):
-        self.build_content(self.parts.tree_wgt)
+        self.update_view(self.parts.tree_wgt)

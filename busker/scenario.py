@@ -117,7 +117,10 @@ class Scenario:
 
     @property
     def path(self):
-        return pathlib.Path(os.path.commonpath(self._items)).resolve()
+        rv = pathlib.Path(os.path.commonpath(self._items)).resolve()
+        if rv.is_file():
+            return rv.parent
+        return rv
 
     def open(self, *args: tuple[Lens | Selector]) -> Path | None:
         rv = []

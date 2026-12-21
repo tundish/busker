@@ -58,6 +58,7 @@ Need to manage the write lock, etc.
 
 
 def build_gui(args: argparse.Namespace):
+    logger = logging.getLogger("gui")
     kwargs = vars(args)
     rv = SN(clerk=Clerk(root:=tk.Tk(), **kwargs), theme=Theme(root, **kwargs))
     root.title(f"Busker {busker.__version__}")
@@ -72,7 +73,14 @@ def build_gui(args: argparse.Namespace):
     base_split = ttk.PanedWindow(base, orient=tk.HORIZONTAL)
     base_split.grid(row=0, column=0, sticky="NESW")
 
-    rv.file_tree_pnl = FileTreePanel(rv.clerk).build(base_split, path=args.playlist)
+    try:
+        rv.clerk.load_scenarios(args.playlist)
+    except UserWarning as warning:
+        for line in str(warning).splitlines():
+            if line:
+                logger.warn(line.strip())
+
+    rv.file_tree_pnl = FileTreePanel(rv.clerk).build(base_split)
     base_split.add(rv.file_tree_pnl.frame, weight=0)
 
     book = ttk.Notebook(base_split)

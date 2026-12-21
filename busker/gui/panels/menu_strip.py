@@ -85,17 +85,12 @@ class MenuStripPanel(Themed):
     def on_file_open_workspace(self, event: tk.Event = None, **kwargs):
         rv = tkfd.askdirectory(mustexist=False)
         path = pathlib.Path(rv)
-        scenarios = Scenario.discover(path)
-        if not scenarios:
-            text = (
-                "No .rht files were found in any subfolder of the one you selected.\n\n"
-                "A Busker workspace should have at least one subdirectory which contains a .rht file."
-            )
-            tkmb.showwarning(title="Missing", message=text)
+        try:
+            self.clerk.load_scenarios(path)
+        except UserWarning as warning:
+            tkmb.showwarning(title="Missing", message=warning)
             return
 
-        self.clerk.scenarios.update({i.path: i for i in scenarios})  # FIXME!
-        # Send virtual event
         self.clerk.root.event_generate("<<file_open>>")
 
     def on_export_theme(self, event: tk.Event = None, **kwargs):

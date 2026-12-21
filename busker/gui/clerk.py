@@ -18,6 +18,7 @@
 import datetime
 from functools import partial
 import logging
+import pathlib
 import pkgutil
 
 import tkinter as tk
@@ -27,7 +28,7 @@ from tkinter import font as tkfont
 from types import SimpleNamespace as SN
 import queue
 
-from busker.engine.engine import Engine
+from busker.scenario import Scenario
 
 
 class Message:
@@ -89,6 +90,22 @@ class Clerk:
             obj = pkgutil.resolve_name(spec)
             self.lenses.append(obj)
             self.logger.info(f"Loaded lens {obj}")
+
+    def load_scenarios(self, path: pathlib.Path):
+        scenarios = Scenario.discover(path)
+        if not scenarios:
+            text = "\n".join((
+                f"Unable to load scenarios from {path}.",
+                "No .rht files were found in any subfolder of the one you selected.\n",
+                "A Busker workspace should have at least one subdirectory which contains a .rht file.",
+            ))
+            raise UserWarning(text)
+
+        for scenario in scenarios:
+            scenario.open()
+            self.scenarios[scenario.path] = scenario
+
+        return scenarios
 
     @staticmethod
     def monitor(gui):
