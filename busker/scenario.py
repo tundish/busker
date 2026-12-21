@@ -51,6 +51,7 @@ Need to manage the write lock, etc.
 
 class Scenario:
     "A manager of engines"
+    # TODO: Generate a diff for each change to a Journal?
 
     instances = weakref.WeakValueDictionary()
     journal_lenses = [
