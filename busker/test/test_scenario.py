@@ -115,3 +115,15 @@ class ScenarioTests(unittest.TestCase):
                 scenario.delete(engine)
                 self.assertEqual(len(scenario.engines), 2)
                 self.assertFalse(engine.journal.uri.exists())
+
+    def test_active_none(self):
+        scenarios = Scenario.discover(self.root)
+        with scenarios[0] as scenario:
+            self.assertIsNone(scenario.active)
+
+    def test_active_set(self):
+        path = next(self.root.glob("*/*.rht"))
+        scenarios = Scenario.discover(self.root)
+        with scenarios[0] as scenario:
+            scenario.active = path
+            self.assertEqual(scenario.active, path)

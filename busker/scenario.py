@@ -50,7 +50,7 @@ Need to manage the write lock, etc.
 
 
 class Scenario:
-    "A manager of journals"
+    "A manager of engines"
 
     instances = weakref.WeakValueDictionary()
     journal_lenses = [
@@ -102,6 +102,7 @@ class Scenario:
     def __init__(self, *args: tuple[Path], **kwargs):
         self.logger = logging.getLogger(self.__class__.__name__)
         self._items = list(args)
+        self._active = None
 
     def __repr__(self):
         return f"{self.path.name}@{self.path.parent.as_posix()}"
@@ -160,3 +161,27 @@ class Scenario:
     @property
     def engines(self) -> dict[Path, Engine]:
         return {k: self.instances[k] for k in self._items if k in self.instances}
+
+    @property
+    def active(self) -> pathlib.Path | str:
+        return self._active
+
+    @active.setter
+    def active(self, item):
+        engine = self.instances[self._active]
+        with engine.journal.write_lock:
+            engine.stop()
+
+        self._active = item
+        engine = self.instances[self._active]
+        with engine.journal.write_lock:
+            engine.start()
+
+    @active.deleter
+    def active(self) -> Engine:
+        engine = self.instances[self._active]
+        with engine.journal.write_lock:
+            engine.stop()
+            self._items.remove(self._active)
+            engine.journal.uri.unlink()
+            self._active = None

@@ -27,9 +27,6 @@ from busker.scenario import Scenario
 
 class FileTreePanel(Assembly):
 
-    def on_select(self, event=None):
-        self.logger.debug(f"selected {event}")
-
     def select_tree_item(self, event=None, parent=None):
         self.logger.info(f"{parent=} {event=}")
         row = parent.identify_row(event.y)
@@ -125,7 +122,7 @@ class FileTreePanel(Assembly):
         scroll_bar = ttk.Scrollbar(frame, orient=tk.VERTICAL, command=tree_wgt.yview)
         scroll_bar.grid(row=0, column=1, sticky="NS")
         tree_wgt.configure(yscrollcommand=scroll_bar.set, selectmode="browse")
-        tree_wgt.bind("<<TreeviewSelect>>", self.on_select)  # ?
+        tree_wgt.bind("<<TreeviewSelect>>", self.on_file_select)  # ?
 
         self.build_context_menus(tree_wgt)
         self.update_view(tree_wgt)
@@ -135,3 +132,7 @@ class FileTreePanel(Assembly):
 
     def on_file_open(self, event: tk.Event=None):
         self.update_view(self.parts.tree_wgt)
+
+    def on_file_select(self, event=None):
+        self.logger.debug(f"selected {event}")
+
