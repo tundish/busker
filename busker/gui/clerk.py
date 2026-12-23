@@ -34,27 +34,29 @@ from busker.scenario import Scenario
 
 class Bulletin:
 
-    topic_template = "<<{0}_set>>"
-    _data : dict()
-
-    @property
-    def uri(self):
-        return self._data.get("uri")
-
-    @uri.setter
-    def uri(self, value):
-        self.set("uri", value)
+    topic_template = "<<var_{0}_set>>"
+    _types = dict(uri=str)
+    _data : dict = {k: None for k in _types}
+    # TODO: Attributes for font family, font size, theme, dark mode
 
     def __init__(self, root: tk.Tk):
+        self._logger = logging.getLogger(self.__class__.__name__)
         self._root = root
+
+    def __getattr__(self, attr):
+        return self._data.get(attr)
+
+    def __setattr__(self, attr: str, value):
+        if attr in ("_logger", "_root"):
+            object.__setattr__(self, attr, value)
+        else:
+            typ = self._types.get(attr, type(value))
+            v = self._data[attr] = typ(value)
+            self._logger.debug(f"Set {attr} to {v}")
+            self._root.event_generate(self.topic_template.format(attr))
 
     def register(self, topic: str, callback: Callable):
         self._root.bind(self.topic_template.format(topic), callback, add="+")
-
-    def set(self, attr: str, value):
-        # TODO: Check attr and type of value
-        self._data[attr] = value
-        self._root.event_generate(self.topic_template.format(attr))
 
 
 class Clerk:
