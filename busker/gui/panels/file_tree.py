@@ -35,6 +35,8 @@ class FileTreePanel(Assembly):
         text = parent.item(iid, "text")
         self.logger.info(f"selected {iid=} {text=}")
 
+        self.clerk.bulletin.uri = text
+
     def action_tree_item(self, event=None, parent=None):
         self.logger.info(f"{parent=} {event=}")
         row = parent.identify_row(event.y)
@@ -127,7 +129,7 @@ class FileTreePanel(Assembly):
         self.build_context_menus(tree_wgt)
         self.update_view(tree_wgt)
 
-        self.clerk.root.bind("<<file_open>>", self.on_file_open)
+        self.clerk.root.bind("<<file_open>>", self.on_file_open, add="+")
         return self
 
     def on_file_open(self, event: tk.Event=None):

@@ -26,49 +26,36 @@ from tkinter import ttk
 from tkinter import font as tkfont
 
 from types import SimpleNamespace as SN
+import typing
 import queue
 
 from busker.scenario import Scenario
 
 
-class Message:
-    """
-    Event objects
-        `serial`
-        : The serial number of the event.
-        `num`
-        : The mouse button that was pressed or released (for button events).
-        `focus`
-        : Whether the window has the focus (for Enter and Leave events).
-        `height`
-        : The new height of the window (for Configure and Expose events).
-        `width`
-        : The new height and width of the window (for Configure and Expose events).
-        `keycode`
-        : The keycode of the key that was pressed or released.
-        `state`
-        : The state of the event, as a number (for most events) or a string (for Visibility events).
-        `time`
-        : The timestamp of the event, in milliseconds.
-        `x, y`
-        : The pointer position relative to the widget, in pixels.
-        `x_root, y_root`
-        : The pointer position relative to the top-left corner of the screen, in pixels.
-        `char`
-        : The character typed, as a string (for key events).
-        `send_event`
-        : True if the event was sent by another application.
-        `keysym`
-        : The symbolic name of the key that was pressed or released.
-        `keysym_num`
-        : The numeric value of keysym.
-        `type`
-        : The EventType of the event.
-        `widget`
-        : The widget on which the event occurred.
-        `delta`
-        : The amount the mouse wheel was rotated (for MouseWheel events)
-    """
+class Bulletin:
+
+    topic_template = "<<{0}_set>>"
+    _data : dict()
+
+    @property
+    def uri(self):
+        return self._data.get("uri")
+
+    @uri.setter
+    def uri(self, value):
+        self.set("uri", value)
+
+    def __init__(self, root: tk.Tk):
+        self._root = root
+
+    def register(self, topic: str, callback: Callable):
+        self._root.bind(self.topic_template.format(topic), callback, add="+")
+
+    def set(self, attr: str, value):
+        # TODO: Check attr and type of value
+        self._data[attr] = value
+        self._root.event_generate(self.topic_template.format(attr))
+
 
 class Clerk:
     """
@@ -82,8 +69,7 @@ class Clerk:
         self.root = root
         self.lenses = []
         self.scenarios = dict()
-
-        # self.messages = dict()
+        self.bulletin = Bulletin(root)
 
     def resolve_lenses(self, *args):
         for spec in args:
@@ -121,18 +107,3 @@ class Clerk:
 
         gui.status_pnl.clock_display.configure(text=datetime.datetime.now().strftime("%H:%M"))
         gui.root.after(150, Clerk.monitor, gui)
-
-
-    """
-    def register(self, new_evt, callable_):
-        def fn(evt: tk.Event):
-            pass
-        # tk.EventType
-        self.root.event_add(f"<<{new_evt}>>", "<Button-3>", "<KeyPress>")
-        self.root.bind(f"<<{new_evt}>>", callable_)  # Or wrap callable?
-        rv = self.root.event_info(f"<<{new_evt}>>")
-        return False
-
-    def dispatch(self, evt):
-        self.root.event_generate(tk_evt, **kwargs)
-    """
