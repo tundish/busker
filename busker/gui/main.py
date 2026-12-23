@@ -87,7 +87,7 @@ def build_gui(args: argparse.Namespace):
     book.enable_traversal()
     base_split.add(book)
 
-    rv.edit_pnl = build_edit_panel(base_split)
+    rv.edit_pnl = build_edit_panel(base_split, clerk=rv.clerk)
     book.add(rv.edit_pnl.split, text=rv.edit_pnl.name)
 
     rv.log_pnl = LogPanel(rv.clerk).build(base_split)
