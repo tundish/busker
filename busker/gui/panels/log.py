@@ -24,7 +24,7 @@ from tkinter import ttk
 from tkinter import font as tkfont
 
 from busker.gui.base import Assembly
-from busker.gui.menu import LogBridge
+from busker.gui.base import LogBridge
 
 
 class LogPanel(Assembly):
