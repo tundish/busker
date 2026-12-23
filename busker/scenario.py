@@ -53,7 +53,7 @@ class Scenario:
     "A manager of engines"
     # TODO: Generate a diff for each change to a Journal?
 
-    instances = weakref.WeakValueDictionary()
+    # instances = weakref.WeakValueDictionary()
     journal_lenses = [
         "busker.model.descent:Descent",
         "busker.model.search:Search",
@@ -104,6 +104,7 @@ class Scenario:
         self.logger = logging.getLogger(self.__class__.__name__)
         self._items = list(args)
         self._active = None
+        self._instances = dict()
 
     def __repr__(self):
         return f"{self.path.name}@{self.path.parent.as_posix()}"
@@ -124,12 +125,12 @@ class Scenario:
             return rv.parent
         return rv
 
-    def open(self, *args: tuple[Lens | Selector]) -> Path | None:
+    def open(self, *args: tuple[Lens | Selector], **kwargs) -> Path | None:
         rv = []
         lenses = [pkgutil.resolve_name(i) for i in self.journal_lenses]
         for item in self._items:
-            if item not in self.instances:
-                self.instances[item] = Engine.build(*lenses, path=item)
+            if item not in self._instances:
+                self._instances[item] = Engine.build(*lenses, path=item, **kwargs)
                 rv.append(item)
         return rv
 
@@ -150,18 +151,20 @@ class Scenario:
         lenses = [pkgutil.resolve_name(i) for i in self.journal_lenses]
         rv = Engine.build(*lenses, path=next_uri)
         self._items.append(next_uri)
-        self.instances[next_uri] = rv
+        self._instances[next_uri] = rv
         return rv
 
     def delete(self, engine: Engine, debug=False):
+        # FIXME: Use property?
         engine.stop()
         with engine.journal.write_lock:
+            del self._instances[engine.journal.uri]
             self._items.remove(engine.journal.uri)
             engine.journal.uri.unlink()
 
     @property
     def engines(self) -> dict[Path, Engine]:
-        return {k: self.instances[k] for k in self._items if k in self.instances}
+        return {k: self._instances[k] for k in self._items if k in self._instances}
 
     @property
     def active(self) -> pathlib.Path | str:
@@ -169,18 +172,22 @@ class Scenario:
 
     @active.setter
     def active(self, item):
-        engine = self.instances[self._active]
-        with engine.journal.write_lock:
-            engine.stop()
+        try:
+            engine = self._instances[self._active]
+        except KeyError:
+            pass
+        else:
+            with engine.journal.write_lock:
+                engine.stop()
 
         self._active = item
-        engine = self.instances[self._active]
+        engine = self._instances[self._active]
         with engine.journal.write_lock:
-            engine.start()
+            engine.run()
 
     @active.deleter
     def active(self) -> Engine:
-        engine = self.instances[self._active]
+        engine = self._instances.pop(self._active)
         with engine.journal.write_lock:
             engine.stop()
             self._items.remove(self._active)

@@ -109,7 +109,7 @@ class Engine(Resident):
     )
 
     @classmethod
-    def build(cls, *lenses, path: pathlib.Path, **kwargs) -> Engine:
+    def build(cls, *lenses, path: pathlib.Path, start: bool = False, **kwargs) -> Engine:
         logger = logging.getLogger(cls.__name__)
         adaptor = Multipart(
             factory={dict: UserDict, list: UserList, str: UserString, "marking": Marker}
@@ -119,7 +119,9 @@ class Engine(Resident):
         for event in journal.scan(**kwargs):
             logger.debug(event)
         engine = cls(journal)
-        return engine.run()
+        if start:
+            return engine.run()
+        return engine
 
     def __init__(self, journal: Journal = None):
         self.logger = logging.getLogger(self.__class__.__name__)
@@ -128,6 +130,7 @@ class Engine(Resident):
         self.journal = journal
         self.future = None
         self.enable = True
+        self._idle = True
         self.mechanism = Mechanism()
         self.turn = 0
         self.clip = 0
@@ -144,6 +147,10 @@ class Engine(Resident):
             size=f"{path.stat().st_size/1E3:0.3f}K" if path.is_file() else "",
         )
 
+    @property
+    def idle(self):
+        return self._idle
+
     def __repr__(self):
         stats = self.stats
         return (
@@ -156,9 +163,11 @@ class Engine(Resident):
     def __call__(self, timeout=0.2, limit=sys.maxsize, **kwargs):
         "Engine execution assumes threaded concurrency"
         if not self.validate_journal():
+            self._idle = True
             return
 
         while self.enable and self.turn < limit:
+            self._idle = False
             try:
                 text = self.queues[0].get(block=True, timeout=timeout)
             except queue.Empty:
@@ -213,6 +222,8 @@ class Engine(Resident):
 
             self.queues[0].task_done()
             self.turn += 1
+        else:
+            self._idle = True
 
     def validate_journal(self) -> bool:
         if not self.journal.marking:

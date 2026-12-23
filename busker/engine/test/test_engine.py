@@ -41,7 +41,7 @@ class EngineTests(unittest.TestCase):
         with importlib.resources.path("busker.data", "demo/cloak_of_harkness.rht") as path:
             self.assertTrue(path.exists(), path)
             lenses = (Descent, Search, Syntax, Travel)
-            self.engine = Engine.build(*lenses, path=path)
+            self.engine = Engine.build(*lenses, path=path, start=True)
 
     def tearDown(self):
         self.engine.stop()

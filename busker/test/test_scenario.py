@@ -70,12 +70,12 @@ class ScenarioTests(unittest.TestCase):
         scenarios = Scenario.discover(self.root)
         for n, s in enumerate(scenarios):
             with self.subTest(n=n, s=s):
-                self.assertFalse(any(i in s.instances for i in s._items))
+                self.assertFalse(any(i in s._instances for i in s._items))
                 self.assertTrue(s.open())
-                self.assertTrue(all(i in s.instances for i in s._items))
+                self.assertTrue(all(i in s._instances for i in s._items))
                 s.close()
-                self.assertTrue(all(i in s.instances for i in s._items))
-                self.assertTrue(all(isinstance(i, Engine) for i in s.instances.values()))
+                self.assertTrue(all(i in s._instances for i in s._items))
+                self.assertTrue(all(isinstance(i, Engine) for i in s._instances.values()))
 
     def test_engine_attributes(self):
         scenarios = Scenario.discover(self.root)
@@ -83,6 +83,7 @@ class ScenarioTests(unittest.TestCase):
             with scenarios[0] as scenario:
                 self.assertEqual(scenario.path, self.root.joinpath("a"))
                 engine = next(iter(scenario.engines.values()))
+                engine.run()
                 self.assertTrue(engine.enable)
                 self.assertEqual(engine.turn, 0)
                 self.assertTrue(any(str(engine.journal.uri) in i for i in log_context.output))
@@ -122,8 +123,16 @@ class ScenarioTests(unittest.TestCase):
             self.assertIsNone(scenario.active)
 
     def test_active_set(self):
-        path = next(self.root.glob("*/*.rht"))
+        paths = sorted(self.root.glob("*/*.rht"))
         scenarios = Scenario.discover(self.root)
         with scenarios[0] as scenario:
-            scenario.active = path
-            self.assertEqual(scenario.active, path)
+            self.assertTrue(scenario.engines)
+            self.assertTrue(scenario.engines[paths[0]].idle)
+            scenario.active = paths[0]
+            self.assertEqual(scenario.active, paths[0])
+            time.sleep(0.001)
+            self.assertFalse(scenario.engines[paths[0]].idle)
+
+        scenario.engines[paths[0]].enable = False
+        time.sleep(0.2)
+        self.assertTrue(scenario.engines[paths[0]].idle)
