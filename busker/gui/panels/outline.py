@@ -50,5 +50,9 @@ class OutlinePanel(Assembly):
 
     def on_uri_set(self, event: tk.Event = None):
         uri = pathlib.Path(self.clerk.bulletin.uri)
-        print(f"{self.clerk.records=}")
+        engine = self.clerk.records[uri]
+        print(f"{engine.journal.adaptor.tree=}")
+        with engine.journal.write_lock:
+            text = uri.read_text()
+        print(f"{text=}")
         self.logger.info(f"{uri=}")
