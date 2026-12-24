@@ -73,6 +73,9 @@ def build_gui(args: argparse.Namespace):
     base_split = ttk.PanedWindow(base, orient=tk.HORIZONTAL)
     base_split.grid(row=0, column=0, sticky="NESW")
 
+    left_split = ttk.PanedWindow(base_split, orient=tk.VERTICAL)
+    base_split.add(left_split, weight=0)
+
     try:
         rv.clerk.load_scenarios(args.playlist)
     except UserWarning as warning:
@@ -80,17 +83,17 @@ def build_gui(args: argparse.Namespace):
             if line:
                 logger.warn(line.strip())
 
-    rv.file_tree_pnl = FileTreePanel(rv.clerk).build(base_split)
-    base_split.add(rv.file_tree_pnl.frame, weight=0)
+    rv.file_tree_pnl = FileTreePanel(rv.clerk).build(left_split)
+    left_split.add(rv.file_tree_pnl.frame, weight=0)
 
-    book = ttk.Notebook(base_split)
+    book = ttk.Notebook(left_split)
     book.enable_traversal()
-    base_split.add(book)
+    left_split.add(book)
 
     rv.edit_pnl = build_edit_panel(base_split, clerk=rv.clerk)
-    book.add(rv.edit_pnl.split, text=rv.edit_pnl.name)
+    base_split.add(rv.edit_pnl.split)
 
-    rv.log_pnl = LogPanel(rv.clerk).build(base_split)
+    rv.log_pnl = LogPanel(rv.clerk).build(left_split)
     book.add(rv.log_pnl.frame, text="Log")
 
     rv.status_pnl = StatusPanel(rv.clerk).build(base)
