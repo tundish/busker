@@ -15,6 +15,7 @@
 # You should have received a copy of the GNU General Public License along with busker.
 # If not, see <https://www.gnu.org/licenses/>.
 
+import dataclasses
 import datetime
 import logging
 import queue
@@ -36,6 +37,7 @@ class LogBridge(logging.Handler):
     def emit(self, record):
         msg = self.formatter.format(record)
         self.log_queue.put(msg, block=False)
+
 
 class Assembly:
 

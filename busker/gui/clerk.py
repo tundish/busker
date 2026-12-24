@@ -35,7 +35,7 @@ from busker.scenario import Scenario
 class Bulletin:
 
     topic_template = "<<var_{0}_set>>"
-    _types = dict(uri=str)
+    _types = dict(uri=str, path=tuple, dark=bool)
     _data : dict = {k: None for k in _types}
     # TODO: Attributes for font family, font size, theme, dark mode
 
@@ -70,7 +70,7 @@ class Clerk:
         self.logger = logging.getLogger(self.__class__.__name__)
         self.root = root
         self.lenses = []
-        self.scenarios = dict()
+        self.records = dict()
         self.bulletin = Bulletin(root)
 
     def resolve_lenses(self, *args):
@@ -91,7 +91,9 @@ class Clerk:
 
         for scenario in scenarios:
             scenario.open()
-            self.scenarios[scenario.path] = scenario
+            self.records[scenario.path] = scenario
+            for engine in scenario.engines.values():
+                self.records[engine.journal.uri] = engine
 
         return scenarios
 

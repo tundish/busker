@@ -41,8 +41,14 @@ class OutlinePanel(Assembly):
         scroll_bar.grid(row=0, column=1, sticky="NS")
         tree_wgt.configure(yscrollcommand=scroll_bar.set, selectmode="browse")
         tree_wgt.bind("<<TreeviewSelect>>", self.on_select)
+
+        self.clerk.bulletin.register("uri", self.on_uri_set)
         return self
 
     def on_select(self, event=None):
         self.logger.log(f"selected {event}")
 
+    def on_uri_set(self, event: tk.Event = None):
+        uri = pathlib.Path(self.clerk.bulletin.uri)
+        print(f"{self.clerk.records=}")
+        self.logger.info(f"{uri=}")

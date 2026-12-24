@@ -15,6 +15,7 @@
 # You should have received a copy of the GNU General Public License along with busker.
 # If not, see <https://www.gnu.org/licenses/>.
 
+from collections import namedtuple
 from functools import partial
 import pathlib
 import tkinter as tk
@@ -31,11 +32,11 @@ class FileTreePanel(Assembly):
         self.logger.info(f"{parent=} {event=}")
         row = parent.identify_row(event.y)
         parent.selection_set(row)
-        iid = parent.selection()
-        text = parent.item(iid, "text")
-        self.logger.info(f"selected {iid=} {text=}")
+        item = parent.item(row)
+        uri = item.get("values", [None])[-1]
+        self.logger.info(f"selected {row=} {uri=}")
 
-        self.clerk.bulletin.uri = text
+        self.clerk.bulletin.uri = uri
 
     def action_tree_item(self, event=None, parent=None):
         self.logger.info(f"{parent=} {event=}")
@@ -80,19 +81,26 @@ class FileTreePanel(Assembly):
             tree.delete(item)
 
         path_len = 0
-        for p, s in self.clerk.scenarios.items():
+        scenarios = {p: i for p, i in self.clerk.records.items() if isinstance(i, Scenario)}
+        for p, s in scenarios.items():
             path_len = max(path_len, len(repr(s)))
             try:
-                s_iid = tree.insert("", "end", repr(s), text=repr(s), values=[i or "" for i in s.stats(s.path).values()])
+                s_iid = tree.insert(
+                    "", "end", repr(s), text=repr(s),
+                    values=[i or "" for i in s.stats(p).values()] + [p]
+                )
             except tk.TclError as err:
                 logger.warning(err)
+
             for n, e in enumerate(s.engines.values()):
                 uri = e.journal.uri
-                e_iid = tree.insert(s_iid, "end", uri.name, text=uri.name, values=[i or "" for i in s.stats(uri).values()])
+                e_iid = tree.insert(
+                    s_iid, "end", str(uri), text=uri.name,
+                    values=[i or "" for i in s.stats(uri).values()] + [uri]
+                )
 
         tree.column("#0", minwidth=8 * path_len)
         tree.column("#1", minwidth=160)
-        return self
 
     def build(self, parent: tk.Widget, **kwargs):
         super().build(parent)
@@ -133,8 +141,7 @@ class FileTreePanel(Assembly):
         return self
 
     def on_file_open(self, event: tk.Event=None):
-        self.update_view(self.parts.tree_wgt)
+        self.rows = self.update_view(self.parts.tree_wgt)
 
     def on_file_select(self, event=None):
         self.logger.debug(f"selected {event}")
-
