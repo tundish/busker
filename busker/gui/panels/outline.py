@@ -16,7 +16,9 @@
 # If not, see <https://www.gnu.org/licenses/>.
 
 from functools import partial
+import json
 import logging
+import math
 import pathlib
 import queue
 import tkinter as tk
@@ -46,13 +48,31 @@ class OutlinePanel(Assembly):
         return self
 
     def on_select(self, event=None):
-        self.logger.log(f"selected {event}")
+        self.logger.info(f"selected {event}")
 
     def on_uri_set(self, event: tk.Event = None):
         uri = pathlib.Path(self.clerk.bulletin.uri)
         engine = self.clerk.records[uri]
         print(f"{engine.journal.adaptor.tree=}")
         with engine.journal.write_lock:
-            text = uri.read_text()
-        print(f"{text=}")
-        self.logger.info(f"{uri=}")
+            blocks = list(engine.journal.adaptor.dump())
+
+        header = json.loads(blocks[0])
+        seal = header["seal"]
+
+        for item in self.tree_wgt.get_children():
+            tree.delete(item)
+
+        pad = int(math.log10(len(blocks))) + 1
+        for n, block in enumerate(blocks):
+            try:
+                h = json.loads(block)
+                if h.get("seal") == seal:
+                    h_iid = self.tree_wgt.insert(
+                        "", "end", n, text=f"{{0:0{pad}d}}".format(n),
+                        values=[".".join(h["path"]), h["type"]]
+                    )
+            except (json.JSONDecodeError, TypeError):
+                pass
+
+        self.logger.info(f"{header=}")
