@@ -48,9 +48,7 @@ class OutlinePanel(Assembly):
 
     def on_select(self, event: tk.Event = None):
         parent = event.widget
-        print(f"{parent=}")
-        row = parent.identify_row(event.y)
-        assert row
+        row = parent.selection()[0]
         item = parent.item(row)
         self.logger.info(f"selected {row=} {item}")
 
@@ -82,7 +80,6 @@ class OutlinePanel(Assembly):
                     "", "end", str(n), text=f"{{0:0{pad}d}}".format(n),
                     values=[path, block_type]
                 )
-            """
             else:
                 self.logger.info(f"{block=}")
                 if block_type.startswith("text"):
@@ -93,7 +90,6 @@ class OutlinePanel(Assembly):
                     e_iid = self.tree_wgt.insert(
                         h_iid, "end", str(n), text=str(block), values=[]
                     )
-            """
 
         self.tree_wgt.column("#0", minwidth=10 * pad)
         self.tree_wgt.column("#1", minwidth=8 * path_len)
