@@ -37,7 +37,6 @@ class OutlinePanel(Assembly):
         frame.rowconfigure(0, weight=1)
 
         tree_wgt = self.parts.tree_wgt = ttk.Treeview(frame, show="tree headings", columns=("pos", "end"))
-        tree_wgt["columns"] = ("pos", "pos")
         tree_wgt.grid(row=0, column=0, sticky="NESW")
         scroll_bar = ttk.Scrollbar(frame, orient=tk.VERTICAL, command=tree_wgt.yview)
         scroll_bar.grid(row=0, column=1, sticky="NS")
@@ -47,13 +46,17 @@ class OutlinePanel(Assembly):
         self.clerk.bulletin.register("uri", self.on_uri_set)
         return self
 
-    def on_select(self, event=None):
-        self.logger.info(f"selected {event}")
+    def on_select(self, event: tk.Event = None):
+        parent = event.widget
+        print(f"{parent=}")
+        row = parent.identify_row(event.y)
+        assert row
+        item = parent.item(row)
+        self.logger.info(f"selected {row=} {item}")
 
     def on_uri_set(self, event: tk.Event = None):
         uri = pathlib.Path(self.clerk.bulletin.uri)
         engine = self.clerk.records[uri]
-        print(f"{engine.journal.adaptor.tree=}")
         with engine.journal.write_lock:
             blocks = list(engine.journal.adaptor.dump())
 
@@ -76,19 +79,21 @@ class OutlinePanel(Assembly):
                 path = ".".join(h["path"])
                 path_len = max(path_len, len(path))
                 h_iid = self.tree_wgt.insert(
-                    "", "end", n, text=f"{{0:0{pad}d}}".format(n),
+                    "", "end", str(n), text=f"{{0:0{pad}d}}".format(n),
                     values=[path, block_type]
                 )
+            """
             else:
                 self.logger.info(f"{block=}")
                 if block_type.startswith("text"):
                     e_iid = self.tree_wgt.insert(
-                        h_iid, "end", n, text="", values=[block.strip(), ""]
+                        h_iid, "end", str(n), text=str(n), values=[block.strip(), ""]
                     )
                 else:
                     e_iid = self.tree_wgt.insert(
-                        h_iid, "end", n, text=block, values=[]
+                        h_iid, "end", str(n), text=str(block), values=[]
                     )
+            """
 
         self.tree_wgt.column("#0", minwidth=10 * pad)
         self.tree_wgt.column("#1", minwidth=8 * path_len)

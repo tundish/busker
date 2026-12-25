@@ -122,7 +122,7 @@ class FileTreePanel(Assembly):
         frame.rowconfigure(0, weight=1)
 
         tree_wgt = self.parts.tree_wgt = ttk.Treeview(frame, show="tree headings", columns=("size", "modified"))
-        tree_wgt["columns"] = ("size", "saved")
+        # tree_wgt["columns"] = ("size", "saved")
         """
         tree_wgt.column("#0", minwidth=fonts[0].measure("0" * 36))
         tree_wgt.column("#1", minwidth=fonts[0].measure("0" * 20))
