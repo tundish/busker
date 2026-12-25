@@ -64,15 +64,26 @@ class OutlinePanel(Assembly):
             tree.delete(item)
 
         pad = int(math.log10(len(blocks))) + 1
+        path_len = 0
         for n, block in enumerate(blocks):
             try:
                 h = json.loads(block)
-                if h.get("seal") == seal:
-                    h_iid = self.tree_wgt.insert(
-                        "", "end", n, text=f"{{0:0{pad}d}}".format(n),
-                        values=[".".join(h["path"]), h["type"]]
-                    )
             except (json.JSONDecodeError, TypeError):
-                pass
+                h = dict()
 
+            if h.get("seal") == seal:
+                path = ".".join(h["path"])
+                path_len = max(path_len, len(path))
+                h_iid = self.tree_wgt.insert(
+                    "", "end", n, text=f"{{0:0{pad}d}}".format(n),
+                    values=[path, h["type"]]
+                )
+            else:
+                e_iid = self.tree_wgt.insert(
+                    h_iid, "end", n, text="".format(n), values=[]
+                )
+
+        self.tree_wgt.column("#0", minwidth=10 * pad)
+        self.tree_wgt.column("#1", minwidth=8 * path_len)
+        self.tree_wgt.column("#2", minwidth=72)
         self.logger.info(f"{header=}")
