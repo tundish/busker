@@ -72,18 +72,24 @@ class OutlinePanel(Assembly):
                 h = dict()
 
             if h.get("seal") == seal:
+                block_type = h["type"]
                 path = ".".join(h["path"])
                 path_len = max(path_len, len(path))
                 h_iid = self.tree_wgt.insert(
                     "", "end", n, text=f"{{0:0{pad}d}}".format(n),
-                    values=[path, h["type"]]
+                    values=[path, block_type]
                 )
             else:
-                e_iid = self.tree_wgt.insert(
-                    h_iid, "end", n, text="".format(n), values=[]
-                )
+                self.logger.info(f"{block=}")
+                if block_type.startswith("text"):
+                    e_iid = self.tree_wgt.insert(
+                        h_iid, "end", n, text="", values=[block.strip(), ""]
+                    )
+                else:
+                    e_iid = self.tree_wgt.insert(
+                        h_iid, "end", n, text=block, values=[]
+                    )
 
         self.tree_wgt.column("#0", minwidth=10 * pad)
         self.tree_wgt.column("#1", minwidth=8 * path_len)
         self.tree_wgt.column("#2", minwidth=72)
-        self.logger.info(f"{header=}")
