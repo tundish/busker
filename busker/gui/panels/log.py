@@ -45,3 +45,15 @@ class LogPanel(Assembly):
         logging.getLogger().addHandler(LogBridge(log_queue))
         # parent.after(500, self.logger.info(f"Busker {busker.__version__}"))
         return self
+
+    def monitor(self):
+        while True:
+            try:
+                text = self.log_queue.get(block=False)
+                self.text_wgt.insert(tk.END, f"{text}\n")
+                self.text_wgt.see(tk.END)
+            except queue.Empty:
+                break
+
+        self.clerk.root.after(150, self.monitor)
+        return self

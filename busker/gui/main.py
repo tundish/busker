@@ -106,7 +106,7 @@ def build_gui(args: argparse.Namespace):
     root.grid()
 
     rv.clerk.resolve_lenses(*Console.journal_lenses)
-    # root.after(500, Clerk.monitor, rv)
+    root.after(500, rv.log_pnl.monitor)
     return rv
 
 
