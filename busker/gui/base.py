@@ -31,7 +31,7 @@ class LogBridge(logging.Handler):
     def __init__(self, log_queue: queue.Queue, level=logging.NOTSET, fmt=None, defaults=None):
         super().__init__(level=level)
         self.log_queue = log_queue
-        fmt = fmt or "{asctime}| {levelname:>8}| {name:<18} | {message}"
+        fmt = "{levelname:>8}| {name:<12} | {message}"
         self.setFormatter(logging.Formatter(fmt=fmt, datefmt=None, style="{", validate=True, defaults=defaults))
 
     def emit(self, record):
