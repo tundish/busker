@@ -30,14 +30,15 @@ import sys
 
 
 import busker
-from busker.gui.edit import build_edit_panel
 from busker.gui.clerk import Clerk
 from busker.gui.theme import Theme
 
 from busker.gui.base import Assembly
+from busker.gui.panels.editor import EditorPanel
 from busker.gui.panels.file_tree import FileTreePanel
 from busker.gui.panels.log import LogPanel
 from busker.gui.panels.menu_strip import MenuStripPanel
+from busker.gui.panels.outline import OutlinePanel
 from busker.gui.panels.status import StatusPanel
 
 from busker.main import Console
@@ -55,12 +56,17 @@ Need to manage the write lock, etc.
 
 """
 
-
-
 def build_gui(args: argparse.Namespace):
     logger = logging.getLogger("gui")
     kwargs = vars(args)
     rv = SN(clerk=Clerk(root:=tk.Tk(), **kwargs), theme=Theme(root, **kwargs))
+    try:
+        rv.clerk.load_scenarios(args.playlist)
+    except UserWarning as warning:
+        for line in str(warning).splitlines():
+            if line:
+                logger.warning(line.strip())
+
     root.title(f"Busker {busker.__version__}")
     root.columnconfigure(0, weight=1)
     root.rowconfigure(0, weight=1)
@@ -76,12 +82,11 @@ def build_gui(args: argparse.Namespace):
     left_split = ttk.PanedWindow(base_split, orient=tk.VERTICAL)
     base_split.add(left_split, weight=0)
 
-    try:
-        rv.clerk.load_scenarios(args.playlist)
-    except UserWarning as warning:
-        for line in str(warning).splitlines():
-            if line:
-                logger.warn(line.strip())
+    right_split = ttk.PanedWindow(base_split, orient=tk.HORIZONTAL)
+    base_split.add(right_split, weight=1)
+
+    outline_pnl = OutlinePanel(rv.clerk).build(right_split)
+    right_split.add(outline_pnl.frame, weight=0)
 
     rv.file_tree_pnl = FileTreePanel(rv.clerk).build(left_split)
     left_split.add(rv.file_tree_pnl.frame, weight=0)
@@ -90,16 +95,15 @@ def build_gui(args: argparse.Namespace):
     book.enable_traversal()
     left_split.add(book)
 
-    rv.edit_pnl = build_edit_panel(base_split, clerk=rv.clerk)
-    base_split.add(rv.edit_pnl.split)
-
     rv.log_pnl = LogPanel(rv.clerk).build(left_split)
     book.add(rv.log_pnl.frame, text="Log")
+
+    rv.edit_pnl = EditorPanel(rv.clerk).build(right_split)
+    right_split.add(rv.edit_pnl.frame)
 
     rv.status_pnl = StatusPanel(rv.clerk).build(base)
     rv.status_pnl.frame.grid(row=1, column=0, sticky="NESW")
 
-    # rv.main_menu = build_main_menu(base, gui=rv)
     rv.menu_strip = MenuStripPanel(rv.clerk, rv.theme).build(base)
     root.configure(menu=rv.menu_strip.menu)
     base.grid(row=0, column=0, sticky="NESW")
@@ -157,8 +161,6 @@ def run():
             p.print_help()
             logger.error(f"'{args.playlist}' is a file. A playlist is a directory.")
             sys.exit(2)
-        elif args.playlist.is_dir():
-            p.print_help()
     rv = main(args)
     sys.exit(rv)
 
