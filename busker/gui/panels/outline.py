@@ -49,14 +49,21 @@ class OutlinePanel(Assembly):
     def on_select(self, event: tk.Event = None):
         parent = event.widget
         row = parent.selection()[0]
-        item = parent.item(row)
-        self.logger.info(f"selected {row=} {item}")
+        self.logger.info(f"selected {row=}")
+        self.clerk.bulletin.item = int(row)
 
     def on_uri_set(self, event: tk.Event = None):
         uri = pathlib.Path(self.clerk.bulletin.uri)
         engine = self.clerk.records[uri]
-        with engine.journal.write_lock:
-            blocks = list(engine.journal.adaptor.dump())
+
+        try:
+            journal = engine.journal
+        except AttributeError as err:
+            self.logger.info(f"{err=}")
+            return
+
+        with journal.write_lock:
+            blocks = list(journal.adaptor.dump())
 
         header = json.loads(blocks[0])
         seal = header["seal"]
@@ -80,8 +87,9 @@ class OutlinePanel(Assembly):
                     "", "end", str(n), text=f"{{0:0{pad}d}}".format(n),
                     values=[path, block_type]
                 )
+                self.clerk.records[n] = (seal, block)
             else:
-                self.logger.info(f"{block=}")
+                self.clerk.records[n] = (block_type, block)
                 if block_type.startswith("text"):
                     e_iid = self.tree_wgt.insert(
                         h_iid, "end", str(n), text=str(n), values=[block.strip(), ""]

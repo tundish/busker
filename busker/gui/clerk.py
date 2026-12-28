@@ -35,7 +35,7 @@ from busker.scenario import Scenario
 class Bulletin:
 
     topic_template = "<<var_{0}_set>>"
-    _types = dict(uri=str, path=tuple, dark=bool)
+    _types = dict(uri=str, scan=datetime.datetime, item=int, dark=bool)
     _data : dict = {k: None for k in _types}
     # TODO: Attributes for font family, font size, theme, dark mode
 
@@ -49,11 +49,17 @@ class Bulletin:
     def __setattr__(self, attr: str, value):
         if attr in ("_logger", "_root"):
             object.__setattr__(self, attr, value)
-        else:
-            typ = self._types.get(attr, type(value))
+            return
+
+        typ = self._types.get(attr, type(value))
+        try:
             v = self._data[attr] = typ(value)
             self._logger.debug(f"Set {attr} to {v}")
-            self._root.event_generate(self.topic_template.format(attr))
+        except TypeError as err:
+            self._logger.error(err, exc_info=True)
+            return
+
+        self._root.event_generate(self.topic_template.format(attr))
 
     def register(self, topic: str, callback: Callable):
         self._root.bind(self.topic_template.format(topic), callback, add="+")
