@@ -45,16 +45,16 @@ class EditorPanel(Assembly):
 
     def on_item_set(self, event: tk.Event = None):
         item = self.clerk.bulletin.item
-        block_type, block = self.clerk.records[item]
-        if isinstance(block_type, int):
+        r = self.clerk.records[item]
+        if isinstance(r.seal, int):
             # JSON seal
             pass
-        elif block_type.endswith("json"):
+        elif r.type.endswith("json"):
             pass
-        elif block_type.endswith("python"):
+        elif r.type.endswith("python"):
             pass
-        elif block_type.endswith("speechmark"):
+        elif r.type.endswith("speechmark"):
             pass
 
         self.text_wgt.delete("1.0", tk.END)
-        self.text_wgt.insert(tk.END, f"{block}\n")
+        self.text_wgt.insert(tk.END, f"{r.text}\n")

@@ -26,6 +26,18 @@ from tkinter import ttk
 from tkinter import font as tkfont
 
 
+@dataclasses.dataclass
+class Record:
+    seal: int = None
+    chunk: int = None
+    type: str = None
+    text: str = None
+    path: tuple = dataclasses.field(default_factory=tuple)
+    pair: int = None  # Index of paired chunk
+    object: object = None
+    modified_ts: datetime.datetime = dataclasses.field(default_factory=datetime.datetime.now)
+
+
 class LogBridge(logging.Handler):
 
     def __init__(self, log_queue: queue.Queue, level=logging.NOTSET, fmt=None, defaults=None):

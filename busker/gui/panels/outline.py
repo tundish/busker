@@ -26,6 +26,7 @@ from tkinter import ttk
 from tkinter import font as tkfont
 
 from busker.gui.base import Assembly
+from busker.gui.base import Record
 
 
 class OutlinePanel(Assembly):
@@ -63,40 +64,41 @@ class OutlinePanel(Assembly):
             return
 
         with journal.write_lock:
-            blocks = list(journal.adaptor.dump())
+            chunks = list(journal.adaptor.dump())
 
-        header = json.loads(blocks[0])
+        header = json.loads(chunks[0])
         seal = header["seal"]
 
         for item in self.tree_wgt.get_children():
             tree.delete(item)
 
-        pad = int(math.log10(len(blocks))) + 1
+        pad = int(math.log10(len(chunks))) + 1
         path_len = 0
-        for n, block in enumerate(blocks):
+        for n, chunk in enumerate(chunks):
             try:
-                h = json.loads(block)
+                h = json.loads(chunk)
             except (json.JSONDecodeError, TypeError):
                 h = dict()
 
             if h.get("seal") == seal:
-                block_type = h["type"]
-                path = ".".join(h["path"])
+                r = Record(seal=seal, chunk=n, type=h["type"], text=chunk, path=h["path"])
+                path = ".".join(r.path)
                 path_len = max(path_len, len(path))
                 h_iid = self.tree_wgt.insert(
                     "", "end", str(n), text=f"{{0:0{pad}d}}".format(n),
-                    values=[path, block_type]
+                    values=[path, r.type]
                 )
-                self.clerk.records[n] = (seal, block)
+                self.clerk.records[n] = r
             else:
-                self.clerk.records[n] = (block_type, block)
-                if block_type.startswith("text"):
+                r = Record(chunk=n, type=h.get("type", r.type), text=chunk, path=r.path)
+                self.clerk.records[n] = r
+                if r.type.startswith("text"):
                     e_iid = self.tree_wgt.insert(
-                        h_iid, "end", str(n), text=str(n), values=[block.strip(), ""]
+                        h_iid, "end", str(n), text=str(n), values=[chunk.strip(), ""]
                     )
                 else:
                     e_iid = self.tree_wgt.insert(
-                        h_iid, "end", str(n), text=str(block), values=[]
+                        h_iid, "end", str(n), text=str(chunk), values=[]
                     )
 
         self.tree_wgt.column("#0", minwidth=10 * pad)
