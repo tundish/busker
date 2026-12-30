@@ -15,6 +15,7 @@
 # You should have received a copy of the GNU General Public License along with busker.
 # If not, see <https://www.gnu.org/licenses/>.
 
+from collections.abc import Mapping
 from functools import partial
 import json
 import logging
@@ -27,6 +28,7 @@ from tkinter import font as tkfont
 
 from busker.gui.base import Assembly
 from busker.gui.base import Record
+from busker.model.types import ElementType
 
 
 class OutlinePanel(Assembly):
@@ -64,10 +66,14 @@ class OutlinePanel(Assembly):
             return
 
         with journal.write_lock:
-            chunks = list(journal.adaptor.dump())
+            # chunks = list(journal.adaptor.dump())
+            text = journal.adaptor.load(uri)
+            chunks = list(journal.adaptor.scan(text))
 
+        """
         header = json.loads(chunks[0])
         seal = header["seal"]
+        """
 
         for item in self.tree_wgt.get_children():
             tree.delete(item)
@@ -75,31 +81,30 @@ class OutlinePanel(Assembly):
         pad = int(math.log10(len(chunks))) + 1
         path_len = 0
         for n, chunk in enumerate(chunks):
-            try:
-                h = json.loads(chunk)
-            except (json.JSONDecodeError, TypeError):
-                h = dict()
+            r = self.clerk.records[n] = Record(
+                seal=chunk["seal"], index=n, type=chunk["type"], path=chunk["path"],
+                text=chunk["text"], parser=chunk.get("parser"), payload=chunk.get("payload")
+            )
+            self.logger.info(f"{r=}")
 
-            if h.get("seal") == seal:
-                r = Record(seal=seal, chunk=n, type=h["type"], text=chunk, path=h["path"])
-                path = ".".join(r.path)
-                path_len = max(path_len, len(path))
-                h_iid = self.tree_wgt.insert(
-                    "", "end", str(n), text=f"{{0:0{pad}d}}".format(n),
+            # Make a pair of handler metadata and code
+            if isinstance(r.payload, Mapping) and r.payload.get("type") == ElementType.HANDLER.value:
+                r.pair = n + 1
+            elif "code" in r.type and self.clerk.records[n - 1].pair == n:
+                r.pair = n - 1
+
+            path = ".".join(r.path)
+            path_len = max(path_len, len(path))
+            if r.pair is not None and r.pair < n:
+                prior = self.clerk.records[n - 1]
+                c_iid = self.tree_wgt.insert(
+                    str(r.pair), "end", text=prior.payload.get("text", ""),
                     values=[path, r.type]
                 )
-                self.clerk.records[n] = r
             else:
-                r = Record(chunk=n, type=h.get("type", r.type), text=chunk, path=r.path)
-                self.clerk.records[n] = r
-                if r.type.startswith("text"):
-                    e_iid = self.tree_wgt.insert(
-                        h_iid, "end", str(n), text=str(n), values=[chunk.strip(), ""]
-                    )
-                else:
-                    e_iid = self.tree_wgt.insert(
-                        h_iid, "end", str(n), text=str(chunk), values=[]
-                    )
+                c_iid = self.tree_wgt.insert(
+                    "", "end", str(n), text=f"{{0:0{pad}d}}".format(n), values=[path, r.type]
+                )
 
         self.tree_wgt.column("#0", minwidth=10 * pad)
         self.tree_wgt.column("#1", minwidth=8 * path_len)

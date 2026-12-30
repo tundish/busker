@@ -218,6 +218,7 @@ class Multipart(Adaptor):
             else:
                 data["payload"] = payload = text[d.end():]
 
+            data["text"] = payload
             if data.get("type") in code_types:
                 try:
                     path = format(data.get("path", self._path))
@@ -227,6 +228,7 @@ class Multipart(Adaptor):
 
                 try:
                     data["payload"] = payload = ast.parse(payload, filename=path, mode="exec")
+                    data["parser"] = ast.parse
                 except SyntaxError as err:
                     self._logger.error(f"Invalid Code. Pos: {d.end()}", exc_info=True)
                     return
@@ -243,6 +245,7 @@ class Multipart(Adaptor):
                         factory = self._factory[type(payload)]
                         self._logger.debug(f"Data item {n}. Type: {factory.__name__}")
                         payload = factory(payload)
+                    data["parser"] = parser
                     data["payload"] = payload
                 except (SyntaxError, ValueError) as err:
                     self._logger.error(f"Invalid Literal. Pos: {d.end()}", exc_info=True)
@@ -255,7 +258,8 @@ class Multipart(Adaptor):
                     return
 
             elif type(payload) in self._factory:
-                data["payload"] = payload = self._factory[type(payload)](payload)
+                data["factory"] = factory = self._factory[type(payload)]
+                data["payload"] = payload = factory(payload)
 
             path = tuple(data.get("path", self._path))
             self.data[path].append(payload)

@@ -35,7 +35,7 @@ letters in their names.
 {"seal": 20260829125737, "type": "data/python", "path": ["world"]}
 {
 "type": "handler",
-"description": "Travel",
+"text": "Travel",
 "params": {
     "heading": "$['compass'][*]"
 },
@@ -76,7 +76,7 @@ logger.info(f"Move complete: {jump}")
 {"seal": 20260829125737, "type": "data/python", "path": ["world"]}
 {
 "type": "handler",
-"description": "looking around",
+"text": "looking around",
 "terms": ["look"],
 }
 {"seal": 20260829125737, "type": "code/python", "path": ["world"]}
@@ -110,7 +110,7 @@ for n, item in enumerate(seen):
 {"seal": 20260829125737, "type": "data/python", "path": ["world"]}
 {
 "type": "handler",
-"description": "kicking things",
+"text": "kicking things",
 "terms": [
     "kick {entity[names][0]}", "kick {entity[names][1]}"
 ],

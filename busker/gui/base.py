@@ -29,13 +29,14 @@ from tkinter import font as tkfont
 @dataclasses.dataclass
 class Record:
     seal: int = None
-    chunk: int = None
+    index: int = None
     type: str = None
     text: str = None
     path: tuple = dataclasses.field(default_factory=tuple)
     pair: int = None  # Index of paired chunk
-    object: object = None
-    modified_ts: datetime.datetime = dataclasses.field(default_factory=datetime.datetime.now)
+    parser: object = None
+    payload: object = None
+    edit_ts: datetime.datetime = dataclasses.field(default_factory=datetime.datetime.now)
 
 
 class LogBridge(logging.Handler):
