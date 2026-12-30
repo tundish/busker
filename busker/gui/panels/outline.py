@@ -98,7 +98,7 @@ class OutlinePanel(Assembly):
             if r.pair is not None and r.pair < n:
                 prior = self.clerk.records[n - 1]
                 c_iid = self.tree_wgt.insert(
-                    str(r.pair), "end", text=prior.payload.get("text", ""),
+                    str(r.pair), "end", str(n), text=prior.payload.get("text", ""),
                     values=[path, r.type]
                 )
             else:
